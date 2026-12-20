@@ -135,7 +135,7 @@ Module Contents
         - Get a collection for objects of this type, with the default backend.
       * - :py:obj:`open_cube <aim2dat.aiida_data.gaussian_cube_data.GaussianCubeData.open_cube>`\ (path)
         - Open cube file.
-      * - :py:obj:`set_from_file <aim2dat.aiida_data.gaussian_cube_data.GaussianCubeData.set_from_file>`\ (file_obj)
+      * - :py:obj:`set_from_file <aim2dat.aiida_data.gaussian_cube_data.GaussianCubeData.set_from_file>`\ (file_path)
         - `class` Set information from existing cube file.
       * - :py:obj:`set_source <aim2dat.aiida_data.gaussian_cube_data.GaussianCubeData.set_source>`\ (source)
         - Sets the dictionary describing the source of Data object.
@@ -518,7 +518,7 @@ Module Contents
       :returns: *A file handle.*
 
 
-   .. py:method:: set_from_file(file_obj)
+   .. py:method:: set_from_file(file_path)
       :classmethod:
 
 

@@ -1,0 +1,34 @@
+aim2dat.strct.ext_analysis.bond_order
+=====================================
+
+.. py:module:: aim2dat.strct.ext_analysis.bond_order
+
+.. autoapi-nested-parse::
+
+   Calculate bond orders.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   aim2dat.strct.ext_analysis.bond_order.calc_bond_orders
+
+
+Module Contents
+---------------
+
+.. py:function:: calc_bond_orders(structure: aim2dat.strct.Structure, **cn_kwargs)
+
+   Determine bond orders of the structure. To do so, the coordination is calculated for each atom
+   and based on heuristics the bond order is derived.
+
+   :Parameters: * **structure** (*aim2dat.strct.Structure*) -- Structure object.
+                * **cn_kwargs** -- Optional keyword arguments passed on to the ``calculate_coordination`` function.
+
+   :returns: *dict* -- Dictionary of tuples of site indices as keys and the bond order (``1``, ``2``, ``3`` or
+             ``'aromatic'``) as values.
+
+

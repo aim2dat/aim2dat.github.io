@@ -22,6 +22,8 @@ Functions
    aim2dat.aiida_workflows.utils.get_results_cp2k_legacy_wc
    aim2dat.aiida_workflows.utils.get_workchain_runtime
    aim2dat.aiida_workflows.utils.obtain_value_from_aiida_node
+   aim2dat.aiida_workflows.utils.phonopy_calculate_phonons
+   aim2dat.aiida_workflows.utils.phonopy_generate_displacements
    aim2dat.aiida_workflows.utils.rotate_molecule
    aim2dat.aiida_workflows.utils.seekpath_structure_analysis
    aim2dat.aiida_workflows.utils.workflow_queue
@@ -90,6 +92,67 @@ Module Contents
    :Parameters: **aiida_node** (*aiida.node*) -- AiiDA data node.
 
    :returns: **value** (*variable*) -- Content of the node.
+
+
+.. py:function:: phonopy_calculate_phonons(structure, phonopy_parameters, parameters)
+
+   Assemble force constants and extract the phonon band structure and DOS.
+
+   :Parameters: * **structure** (*StructureData*) -- The same optimized unit cell passed to
+                  :func:`phonopy_generate_displacements`.
+                * **phonopy_parameters** (*aiida.orm.Dict*) --
+
+                  Settings dictionary with the keys:
+                      ``supercell_matrix`` (list[list[int]] | list[int]) - required,
+                      ``primitive_matrix`` (str | list) - optional, default ``"auto"``,
+                      ``symprec`` (float) - optional, default ``1e-5``,
+                      ``calculator`` (str) - optional calculator, default ``cp2k``.
+                * **parameters** (*aiida.orm.Dict*) --
+
+                  Post-processing settings:
+                      ``displacement_dataset`` () -
+                          dataset of displacements retrieved from ``phonopy_generate_displacements``,
+                      ``force_sets`` (array) of shape ``(n_displacements, n_atoms, 3) -
+                          forces for each displacement per atom in each direction,
+                      ``band_path`` (list) - q-point path segments (from SeekPath),
+                      ``band_labels`` (list) - high-symmetry point labels,
+                      ``band_npoints`` (int) - points per segment, default ``101``,
+                      ``with_eigenvectors`` (bool) - default ``False``,
+                      ``dos_mesh`` (list[int]) - q-mesh for the DOS, default ``[20,20,20]``,
+                      ``thermal_properties`` (bool) - default ``False``,
+                      ``temp_range`` (list) - thermal range.
+
+   :returns: *dict* -- ``band_structure`` : aiida.orm.Dict - phonopy band-structure dict.
+             ``total_dos`` : XyData - frequency vs. total phonon DOS.
+             ``thermal_properties`` : aiida.orm.Dict - present only if requested.
+
+
+.. py:function:: phonopy_generate_displacements(structure, phonopy_parameters, parameters)
+
+   Generate the symmetry-reduced set of displaced supercells.
+
+   :Parameters: * **structure** (*StructureData*) -- The optimized unit cell. NOTE: to keep the displaced cell consistent
+                  with the optimization, ``symprec`` should match the ``eps_symmetry``
+                  used by the upstream ``cell_opt`` task (default 0.005 in the standard
+                  protocols) rather than phonopy's looser default.
+                * **phonopy_parameters** (*aiida.orm.Dict*) --
+
+                  Settings dictionary with the keys:
+                      ``supercell_matrix`` (list[list[int]] | list[int]) - required,
+                      ``primitive_matrix`` (str | list) - optional, default ``"auto"``,
+                      ``symprec`` (float) - optional, default ``1e-5``,
+                      ``calculator`` (str) - optional calculator, default ``cp2k``.
+                * **parameters** (*aiida.orm.Dict*) --
+
+                  Settings dictionary with the keys:
+                      ``displacement`` (float) - optional displacement amplitude in
+                      Angstrom, default ``0.01``.
+
+   :returns: *dict* --
+
+             ``supercell_0000`` ... ``supercell_NNNN`` : StructureData
+                 One displaced supercell per displacement, fed to the per-displacement
+                 force calculations (:class:`ForceWorkChain`, RUN_TYPE ENERGY_FORCE).
 
 
 .. py:function:: rotate_molecule(structure, parameters)

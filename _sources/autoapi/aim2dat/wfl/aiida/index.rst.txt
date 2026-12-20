@@ -1,0 +1,21 @@
+aim2dat.wfl.aiida
+=================
+
+.. py:module:: aim2dat.wfl.aiida
+
+.. autoapi-nested-parse::
+
+   AiiDA backend to run workflows.
+
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/aim2dat/wfl/aiida/cubecruncher/index
+   /autoapi/aim2dat/wfl/aiida/utils/index
+
+

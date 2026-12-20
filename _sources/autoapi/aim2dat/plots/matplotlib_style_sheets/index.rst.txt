@@ -1,0 +1,11 @@
+aim2dat.plots.matplotlib_style_sheets
+=====================================
+
+.. py:module:: aim2dat.plots.matplotlib_style_sheets
+
+.. autoapi-nested-parse::
+
+   Matplotlib style sheets.
+
+
+

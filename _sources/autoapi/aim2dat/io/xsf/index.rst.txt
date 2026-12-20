@@ -1,0 +1,46 @@
+aim2dat.io.xsf
+==============
+
+.. py:module:: aim2dat.io.xsf
+
+.. autoapi-nested-parse::
+
+   Module of functions to read/write xsf files.
+
+   .. rubric:: Notes
+
+   So far, data blocks and grids are not yet supported and neglected.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   aim2dat.io.xsf.read_xsf_file
+   aim2dat.io.xsf.write_xsf_file
+
+
+Module Contents
+---------------
+
+.. py:function:: read_xsf_file(file_path: str) -> List[dict]
+
+   Read xsf file, as specified in http://www.xcrysden.org/doc/XSF.html.
+
+   :Parameters: **file_path** (*str*) -- File path or file content.
+
+   :returns: *list* -- List of dictionaries containing structural information.
+
+
+.. py:function:: write_xsf_file(file_path: str, structures: Union[aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list], include_site_attributes: list = None, exclude_site_attributes: list = None)
+
+   Write xsf file.
+
+   :Parameters: * **file_path** (*str*) -- Path to xsf file.
+                * **structures** (*aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list*) -- Structure object, StructureCollection object or list of Structure objects.
+                * **include_site_attributes** (*list*) -- List of site attributes that are written to file.
+                * **exclude_site_attributes** (*list*) -- List of site attributes that are not written to file.
+
+

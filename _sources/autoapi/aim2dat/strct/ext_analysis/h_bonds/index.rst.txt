@@ -20,16 +20,19 @@ Functions
 Module Contents
 ---------------
 
-.. py:function:: calc_hydrogen_bonds(structure: aim2dat.strct.Structure, host_elements='O', bond_threshold=1.25, index_constraint=None, scheme: str = 'baker_hubbard')
+.. py:function:: calc_hydrogen_bonds(structure: aim2dat.strct.Structure, host_elements: str = 'O', bond_threshold: float = 1.25, distance_cutoff: float = 3.0, angle_cutoff: float = 120.0, index_constraint: list = None, scheme: str = None)
 
    Search for hydrogen bonds.
 
    :Parameters: * **structure** (*aim2dat.strct.Structure*) -- Structure object.
                 * **host_elements** (*list or str*) -- Elements considered as host atoms for hydrogen atoms and hydrogen bonds.
                 * **bond_threshold** (*float*) -- Upper threshold to consider the hydrogen atom chemically bonded to the donor.
+                * **distance_cutoff** (*float*) -- Upper limit of the H...acceptor distance to be considered hydrogen bonded.
+                * **angle_cutoff** (*float*) -- Lower limit (in degrees) of the acceptor...H-donor angle.
                 * **index_constraint** (*list or None*) -- List of site indices to constrain the search.
                 * **scheme** (*str*) -- The applied scheme. Supported options are `'baker_hubbard'`
-                  (:doi:`10.1016/0079-6107(84)90007-5`).
+                  (:doi:`10.1016/0079-6107(84)90007-5`). This argument is deprecated and replaced by
+                  ``distance_cutoff`` and ``angle_cutoff``.
 
    :returns: *tuple* -- Tuple of triples: site of the hydrogen acceptor, hydrogen site, and site of the hydrogen
              donor.

@@ -26,5 +26,6 @@ Submodules
    /autoapi/aim2dat/strct/index
    /autoapi/aim2dat/units/index
    /autoapi/aim2dat/utils/index
+   /autoapi/aim2dat/wfl/index
 
 

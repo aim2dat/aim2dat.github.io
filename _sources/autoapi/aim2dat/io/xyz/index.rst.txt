@@ -1,0 +1,50 @@
+aim2dat.io.xyz
+==============
+
+.. py:module:: aim2dat.io.xyz
+
+.. autoapi-nested-parse::
+
+   Module of functions to read/write xyz files.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   aim2dat.io.xyz.read_xyz_file
+   aim2dat.io.xyz.write_xyz_file
+
+
+Module Contents
+---------------
+
+.. py:function:: read_xyz_file(file_path: str) -> List[dict]
+
+   Read xyz file.
+
+   :Parameters: **file_path** (*str*) -- Path to the xyz-file.
+
+   :returns: *list* -- List of dictionaries containing structural information.
+
+
+.. py:function:: write_xyz_file(file_path: str, structures: Union[aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list], include_attributes: list = None, exclude_attributes: list = None, include_site_attributes: list = None, exclude_site_attributes: list = None)
+
+   Write xyz file.
+
+   file_path : str
+       Path to xyz file.
+   structures : aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list
+       Structure object, StructureCollection object or list of Structure objects.
+   include_attributes : list
+       List of attributes that are written to file.
+   exclude_attributes : list
+       List of attributes that are not written to file.
+   include_site_attributes : list
+       List of site attributes that are written to file.
+   exclude_site_attributes : list
+       List of site attributes that are not written to file.
+
+

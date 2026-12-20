@@ -53,7 +53,7 @@ Package Contents
 
 
 
-.. py:class:: Structure(elements: List[str], positions: List[List[float]], pbc: List[bool], is_cartesian: bool = True, wrap: bool = False, cell: List[List[float]] = None, kinds: List[str] = None, label: str = None, site_attributes: dict = None, store_calculated_properties: bool = True, attributes: dict = None, extras: dict = None, function_args: dict = None)
+.. py:class:: Structure(elements: List[str], positions: List[List[float]], pbc: List[bool], is_cartesian: bool = True, wrap: bool = False, check_overlap: bool = True, cell: List[List[float]] = None, kinds: List[str] = None, label: str = None, site_attributes: dict = None, store_calculated_properties: bool = True, attributes: dict = None, extras: dict = None, function_args: dict = None)
 
 
    Bases: :py:obj:`aim2dat.strct.analysis_mixin.AnalysisMixin`, :py:obj:`aim2dat.strct.manipulation_mixin.ManipulationMixin`, :py:obj:`aim2dat.strct.import_export_mixin.ImportExportMixin`
@@ -112,7 +112,7 @@ Package Contents
         - list: Return calculation methods. This property is depreciated and will be removed soon.
       * - :py:obj:`calc_angle <aim2dat.strct.Structure.calc_angle>`\ (site_index1, site_index2, site_index3, backfold_positions)
         - Calculate angle between three atoms.
-      * - :py:obj:`calc_coordination <aim2dat.strct.Structure.calc_coordination>`\ (indices, r_max, method, min_dist_delta, n_nearest_neighbours, radius_type, atomic_radius_delta, econ_tolerance, econ_conv_threshold, voronoi_weight_type, voronoi_weight_threshold, okeeffe_weight_threshold, get_statistics)
+      * - :py:obj:`calc_coordination <aim2dat.strct.Structure.calc_coordination>`\ (indices, r_max, method, min_dist_delta, n_nearest_neighbours, radius_type, atomic_radius_delta, econ_tolerance, econ_conv_threshold, voronoi_weight_type, voronoi_weight_threshold, okeeffe_weight_threshold)
         - Calculate coordination environment of each atomic site.
       * - :py:obj:`calc_dihedral_angle <aim2dat.strct.Structure.calc_dihedral_angle>`\ (site_index1, site_index2, site_index3, site_index4, backfold_positions)
         - Calculate dihedral angle between four atoms.
@@ -138,12 +138,16 @@ Package Contents
         - `class` Get structure from AiiDA structure node.
       * - :py:obj:`from_ase_atoms <aim2dat.strct.Structure.from_ase_atoms>`\ (ase_atoms, attributes, site_attributes, extras, label)
         - `class` Get structure from ase atoms object. Attributes and site attributes
-      * - :py:obj:`from_file <aim2dat.strct.Structure.from_file>`\ (file_path, attributes, site_attributes, extras, label, index, backend, file_format, backend_kwargs)
+      * - :py:obj:`from_file <aim2dat.strct.Structure.from_file>`\ (file_path, wrap, check_overlap, attributes, site_attributes, extras, label, index, backend, file_format, backend_kwargs, \*\*backend_kwargs_)
         - `class` Get structure from file using the ase read-function.
       * - :py:obj:`from_openmm_simulation <aim2dat.strct.Structure.from_openmm_simulation>`\ (simulation, attributes, site_attributes, extras, label)
         - `class` Get structure from openmm simulation using the latest context state.
+      * - :py:obj:`from_phonopy_atoms <aim2dat.strct.Structure.from_phonopy_atoms>`\ (phonopy_atoms, attributes, site_attributes, extras, label)
+        - `class` Get structure from phonopy atoms object.
       * - :py:obj:`from_pymatgen_structure <aim2dat.strct.Structure.from_pymatgen_structure>`\ (pymatgen_structure, attributes, site_attributes, extras, label)
         - `class` Get structure from pymatgen structure or molecule object.
+      * - :py:obj:`from_rdkit_mol <aim2dat.strct.Structure.from_rdkit_mol>`\ (mol, attributes, site_attributes, extras, label)
+        - `class` Get structure from rdkit mol object.
       * - :py:obj:`from_str <aim2dat.strct.Structure.from_str>`\ (name, attributes, site_attributes, extras, label)
         - `class` Generate a pre-defined structure by name.
       * - :py:obj:`get <aim2dat.strct.Structure.get>`\ (key, value)
@@ -171,7 +175,7 @@ Package Contents
       * - :py:obj:`manipulation_methods <aim2dat.strct.Structure.manipulation_methods>`\ ()
         - list: Return manipulation methods. This property is depreciated and will be removed soon.
       * - :py:obj:`perform_analysis <aim2dat.strct.Structure.perform_analysis>`\ (method, kwargs)
-        - Perform structure analaysis using an external method.
+        - Perform structure analysis using an external method.
       * - :py:obj:`perform_manipulation <aim2dat.strct.Structure.perform_manipulation>`\ (method, kwargs)
         - Perform structure manipulation using an external method.
       * - :py:obj:`reset_calculated_properties <aim2dat.strct.Structure.reset_calculated_properties>`\ ()
@@ -180,8 +184,8 @@ Package Contents
         - Scale the unit cell of the structure, supporting isotropic and anisotropic strain,
       * - :py:obj:`set_attribute <aim2dat.strct.Structure.set_attribute>`\ (key, value)
         - Set attribute.
-      * - :py:obj:`set_positions <aim2dat.strct.Structure.set_positions>`\ (positions, is_cartesian, wrap)
-        - Set postions of all sites.
+      * - :py:obj:`set_positions <aim2dat.strct.Structure.set_positions>`\ (positions, is_cartesian, wrap, check_overlap)
+        - Set positions of all sites.
       * - :py:obj:`set_site_attribute <aim2dat.strct.Structure.set_site_attribute>`\ (key, values)
         - Set site attribute.
       * - :py:obj:`substitute_elements <aim2dat.strct.Structure.substitute_elements>`\ (elements, radius_type, remove_kind, change_label)
@@ -192,12 +196,16 @@ Package Contents
         - Create ase Atoms object.
       * - :py:obj:`to_dict <aim2dat.strct.Structure.to_dict>`\ (cartesian, wrap, include_calculated_properties)
         - Export structure to python dictionary.
-      * - :py:obj:`to_file <aim2dat.strct.Structure.to_file>`\ (file_path)
-        - Export structure to file using the ase interface or certain file formats for Zeo++.
+      * - :py:obj:`to_file <aim2dat.strct.Structure.to_file>`\ (file_path, backend, file_format, include_attributes, exclude_attributes, include_site_attributes, exclude_site_attributes, \*\*backend_kwargs)
+        - Export structure to file using either the internal implementations or ``ase`` as backend.
       * - :py:obj:`to_openmm_simulation <aim2dat.strct.Structure.to_openmm_simulation>`\ (potential, integrator, potential_kwargs, bonds, device)
         - Create openmm simulation object.
+      * - :py:obj:`to_phonopy_atoms <aim2dat.strct.Structure.to_phonopy_atoms>`\ ()
+        - Create phonopy atoms object.
       * - :py:obj:`to_pymatgen_structure <aim2dat.strct.Structure.to_pymatgen_structure>`\ ()
         - Create pymatgen Structure (if cell is not `None`) or Molecule (if cell is `None`) object.
+      * - :py:obj:`to_rdkit_mol <aim2dat.strct.Structure.to_rdkit_mol>`\ ()
+        - Create rkdit Mol object.
 
 
 
@@ -339,7 +347,7 @@ Package Contents
                 returned.
 
 
-   .. py:method:: calc_coordination(indices: Union[int, list, tuple] = None, r_max: float = 10.0, method: str = 'atomic_radius', min_dist_delta: float = 0.1, n_nearest_neighbours: int = 5, radius_type: str = 'chen_manz', atomic_radius_delta: float = 0.0, econ_tolerance: float = 0.5, econ_conv_threshold: float = 0.001, voronoi_weight_type: float = 'rel_solid_angle', voronoi_weight_threshold: float = 0.5, okeeffe_weight_threshold: float = 0.5, get_statistics: bool = True) -> Union[dict, list]
+   .. py:method:: calc_coordination(indices: Union[int, list, tuple] = None, r_max: float = 10.0, method: str = 'atomic_radius', min_dist_delta: float = 0.1, n_nearest_neighbours: int = 5, radius_type: str = 'chen_manz', atomic_radius_delta: float = 0.0, econ_tolerance: float = 0.5, econ_conv_threshold: float = 0.001, voronoi_weight_type: float = 'rel_solid_angle', voronoi_weight_threshold: float = 0.5, okeeffe_weight_threshold: float = 0.5) -> Union[dict, list]
 
       Calculate coordination environment of each atomic site.
 
@@ -367,8 +375,6 @@ Package Contents
                      This parameter is depreciated and will be removed in a future version.
                      The original results can be obtained by using the ``voronoi_weight_threshold``
                      parameter and setting ``voronoi_weight_type`` to ``'rel_solid_angle'``.
-                   * **get_statistics** (*bool (optional)*) -- If set to ``False`` only the ``'sites'`` list is returned without average/min/max
-                     values for the distances and coordination numbers.
 
       :returns: *dict* -- Dictionary containing the coordination information of the structure.
 
@@ -414,7 +420,7 @@ Package Contents
       The calculation is based on equation (3) in :doi:`10.1063/1.3079326`.
 
       :Parameters: * **r_max** (*float (optional)*) -- Cut-off value for the maximum distance between two atoms in angstrom.
-                   * **delta_bin** (*float (optional)*) -- Bin size to descritize the function in angstrom.
+                   * **delta_bin** (*float (optional)*) -- Bin size to discretize the function in angstrom.
                    * **sigma** (*float (optional)*) -- Smearing parameter for the Gaussian function.
                    * **use_legacy_smearing** (*bool*) -- Use the depreciated smearing method.
                    * **distinguish_kinds** (*bool (optional)*) -- Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
@@ -528,13 +534,15 @@ Package Contents
       :returns: *aim2dat.strct.Structure* -- Structure.
 
 
-   .. py:method:: from_file(file_path: str, attributes: dict = None, site_attributes: dict = None, extras: dict = None, label: str = None, index: int = 0, backend: str = 'ase', file_format: str = None, backend_kwargs: dict = None) -> Structure
+   .. py:method:: from_file(file_path: str, wrap: bool = False, check_overlap: bool = True, attributes: dict = None, site_attributes: dict = None, extras: dict = None, label: str = None, index: int = 0, backend: str = 'internal', file_format: str = None, backend_kwargs: dict = None, **backend_kwargs_) -> Structure
       :classmethod:
 
 
       Get structure from file using the ase read-function.
 
       :Parameters: * **file_path** (*str*) -- File path.
+                   * **wrap** (*bool*) -- Wrap atomic positions into the unit cell.
+                   * **check_overlap** (*bool*) -- Whether to check if atomic sites are too close to each other.
                    * **attributes** (*dict*) -- Attributes stored within the structure object(s).
                    * **site_attributes** (*dict*) -- Site attributes stored within the structure object(s).
                    * **extras** (*dict*) -- Extras stored within the structure object(s).
@@ -544,10 +552,10 @@ Package Contents
                      and ``'internal'``.
                    * **file_format** (*str or None (optional)*) -- File format of the backend. For ``'ase'``, please refer to the documentation of the
                      package for a complete list. For ``'internal'``, the format translates from
-                     ``io.{module}.read_structure`` to ``'{module}'`` or from
-                     ``{module}.read_{specification}_structure`` to ``'module-specification'``. If set to
-                     ``None`` the corresponding function is searched based on the file name and suffix.
+                     ``io.read_{file_format}_structure`` to ``'file_format'``. If set to ``None`` the
+                     corresponding function is searched based on the file name and suffix.
                    * **backend_kwargs** (*dict (optional)*) -- Arguments passed to the backend function.
+                   * **\*\*backend_kwargs** -- Arguments passed to the backend function.
 
       :returns: *aim2dat.strct.Structure* -- Structure.
 
@@ -567,6 +575,21 @@ Package Contents
       :returns: *aim2dat.strct.Structure* -- Structure.
 
 
+   .. py:method:: from_phonopy_atoms(phonopy_atoms: phonopy.structure.atoms, attributes: dict = None, site_attributes: dict = None, extras: dict = None, label: str = None) -> Structure
+      :classmethod:
+
+
+      Get structure from phonopy atoms object.
+
+      :Parameters: * **phonopy.structure.atoms** -- phonopy atoms object of the structure.
+                   * **attributes** (*dict*) -- Attributes stored within the structure object.
+                   * **site_attributes** (*dict*) -- Site attributes stored within the structure object.
+                   * **extras** (*dict*) -- Extras stored within the structure object.
+                   * **label** (*str*) -- Label used internally to store the structure in the object.
+
+      :returns: *aim2dat.strct.Structure* -- Structure.
+
+
    .. py:method:: from_pymatgen_structure(pymatgen_structure: Union[pymatgen.core.Molecule, pymatgen.core.Structure], attributes: dict = None, site_attributes: dict = None, extras: dict = None, label: str = None) -> Structure
       :classmethod:
 
@@ -574,6 +597,21 @@ Package Contents
       Get structure from pymatgen structure or molecule object.
 
       :Parameters: * **pymatgen_structure** (*pymatgen.core.Structure or pymatgen.core.Molecule*) -- pymatgen structure or molecule object.
+                   * **attributes** (*dict*) -- Attributes stored within the structure object.
+                   * **site_attributes** (*dict*) -- Site attributes stored within the structure object.
+                   * **extras** (*dict*) -- Extras stored within the structure object.
+                   * **label** (*str*) -- Label used internally to store the structure in the object.
+
+      :returns: *aim2dat.strct.Structure* -- Structure.
+
+
+   .. py:method:: from_rdkit_mol(mol, attributes: dict = None, site_attributes: dict = None, extras: dict = None, label: str = None)
+      :classmethod:
+
+
+      Get structure from rdkit mol object.
+
+      :Parameters: * **mol** (*rdkit.Chem.Mol*) -- rdkit Mol object with an added conformer.
                    * **attributes** (*dict*) -- Attributes stored within the structure object.
                    * **site_attributes** (*dict*) -- Site attributes stored within the structure object.
                    * **extras** (*dict*) -- Extras stored within the structure object.
@@ -691,7 +729,7 @@ Package Contents
 
    .. py:method:: perform_analysis(method: collections.abc.Callable, kwargs: dict = None)
 
-      Perform structure analaysis using an external method.
+      Perform structure analysis using an external method.
 
       :Parameters: * **method** (*function*) -- Analysis function.
                    * **kwargs** (*dict*) -- Arguments to be passed to the function.
@@ -721,7 +759,7 @@ Package Contents
       Scale the unit cell of the structure, supporting isotropic and anisotropic strain,
       and pressure-based strain.
 
-      :Parameters: * **scaling_factors** (*float, list of floats, or arry-like, optional*) -- Scaling factor(s) to scale the unit cell.
+      :Parameters: * **scaling_factors** (*float, list of floats, or array-like, optional*) -- Scaling factor(s) to scale the unit cell.
                      - If a single float, isotropic scaling is applied.
                      - If a list of 3 floats or a 1D array, anisotropic scaling is
                        applied along the principal axes.
@@ -759,13 +797,14 @@ Package Contents
                    * **value** -- Value of the attribute.
 
 
-   .. py:method:: set_positions(positions: Union[list, tuple], is_cartesian: bool = True, wrap: bool = False)
+   .. py:method:: set_positions(positions: Union[list, tuple], is_cartesian: bool = True, wrap: bool = False, check_overlap: bool = True)
 
-      Set postions of all sites.
+      Set positions of all sites.
 
       :Parameters: * **positions** (*list or tuple*) -- Nested list or tuple of the coordinates (n atoms x 3).
                    * **is_cartesian** (*bool (optional)*) -- Whether the coordinates are cartesian or scaled.
                    * **wrap** (*bool (optional)*) -- Wrap atomic positions into the unit cell.
+                   * **check_overlap** (*bool*) -- Whether to check if atomic sites are too close to each other.
 
 
    .. py:method:: set_site_attribute(key: str, values: Union[list, tuple])
@@ -815,9 +854,34 @@ Package Contents
                 ``Structure(**dict)``.
 
 
-   .. py:method:: to_file(file_path: str) -> None
+   .. py:method:: to_file(file_path: str, backend: str = 'internal', file_format: str = None, include_attributes: list = None, exclude_attributes: list = None, include_site_attributes: list = None, exclude_site_attributes: list = None, **backend_kwargs) -> None
 
-      Export structure to file using the ase interface or certain file formats for Zeo++.
+      Export structure to file using either the internal implementations or ``ase`` as backend.
+
+      :Parameters: * **file_path** (*str*) -- File path.
+                   * **backend** (*str (optional)*) -- Backend to be used to parse the structure file. Supported options are ``'ase'``
+                     and ``'internal'``.
+                   * **file_format** (*str or None (optional)*) -- File format of the backend. For ``'ase'``, please refer to the documentation of the
+                     package for a complete list. For ``'internal'``, the format translates from
+                     ``io.write_{file_format}_structure``. If set to ``None`` the corresponding function
+                     is searched based on the file name and suffix.
+                   * **include_attributes** (*list*) -- List of attributes that are written to file. If set to ``None`` all attributes are
+                     included and if set to ``[]`` no attributes are included. This parameter has no
+                     effect for the ``'ase'`` backend or if the file format/io function does not support
+                     additional information.
+                   * **exclude_attributes** (*list*) -- List of attributes that are not written to file. If set to ``None`` or to ``[]`` all
+                     attributes are included. This parameter has no effect if ``include_attributes`` is set,
+                     for the ``'ase'`` backend or if the file format/io function does not support additional
+                     information.
+                   * **include_site_attributes** (*list*) -- List of site attributes that are written to file. If set to ``None`` all site
+                     attributes are included and if set to ``[]`` no site attributes are included. This
+                     parameter has no effect for the ``'ase'`` backend or if the file format/io function
+                     does not support additional site information.
+                   * **exclude_site_attributes** (*list*) -- List of site attributes that are not written to file. If set to ``None`` or to ``[]``
+                     all site attributes are included. This parameter has no effect if
+                     ``include_site_attributes`` is set, for the ``'ase'`` backend or if the file format/io
+                     function does not support additional site information.
+                   * **\*\*backend_kwargs** -- Arguments passed to the backend function.
 
 
    .. py:method:: to_openmm_simulation(potential: openmm.app.Simulation.ForceField, integrator: openmm.Integrator, potential_kwargs=None, bonds=None, device='cpu') -> openmm.app.Simulation
@@ -826,7 +890,7 @@ Package Contents
 
       :Parameters: * **potential** -- openmm potential or force field.
                    * **integrator** -- openmm integrator.
-                   * **potential_kwargs** (*dict*) -- Additional keyword argurments for the ``create_system`` function of the
+                   * **potential_kwargs** (*dict*) -- Additional keyword arguments for the ``create_system`` function of the
                      potential/force field.
                    * **bonds** (*list*) -- List of tuples of two site indices that share a chemical bond.
                    * **device** (*str*) -- Device/platform used for the simulation.
@@ -834,11 +898,25 @@ Package Contents
       :returns: *openmm.app.Simulation* -- openmm simulation object.
 
 
+   .. py:method:: to_phonopy_atoms()
+
+      Create phonopy atoms object.
+
+      :returns: *phonopy.structure.atoms* -- phonopy atoms object of the structure.
+
+
    .. py:method:: to_pymatgen_structure() -> Union[pymatgen.core.Molecule, pymatgen.core.Structure]
 
       Create pymatgen Structure (if cell is not `None`) or Molecule (if cell is `None`) object.
 
       :returns: *pymatgen.core.Structure or pymatgen.core.Molecule* -- pymatgen structure or molecule object.
+
+
+   .. py:method:: to_rdkit_mol()
+
+      Create rkdit Mol object.
+
+      :returns: *rdkit.Chem.RWMol* -- rdkit Mol object.
 
 
 
@@ -861,14 +939,14 @@ Package Contents
       :widths: auto
 
       * - :py:obj:`labels <aim2dat.strct.StructureCollection.labels>`
-        - Labels assigened to the structures.
+        - Labels assigned to the structures.
 
 
    .. list-table:: Methods
       :header-rows: 0
       :widths: auto
 
-      * - :py:obj:`append <aim2dat.strct.StructureCollection.append>`\ (label, elements, positions, pbc, cell, is_cartesian, wrap, kinds, attributes, site_attributes, extras)
+      * - :py:obj:`append <aim2dat.strct.StructureCollection.append>`\ (label, elements, positions, pbc, cell, is_cartesian, wrap, check_overlap, kinds, attributes, site_attributes, extras)
         - Append structure.
       * - :py:obj:`append_from_aiida_structuredata <aim2dat.strct.StructureCollection.append_from_aiida_structuredata>`\ (aiida_node, use_uuid, label)
         - Append structure from aiida structuredata.
@@ -876,6 +954,8 @@ Package Contents
         - Append structure from ase atoms object.
       * - :py:obj:`append_from_file <aim2dat.strct.StructureCollection.append_from_file>`\ (label, file_path, attributes, backend, backend_kwargs)
         - Append structure from file using the ase read-function.
+      * - :py:obj:`append_from_phonopy_atoms <aim2dat.strct.StructureCollection.append_from_phonopy_atoms>`\ (label, phonopy_atoms, attributes)
+        - Append structure from phonopy atoms object.
       * - :py:obj:`append_from_pymatgen_structure <aim2dat.strct.StructureCollection.append_from_pymatgen_structure>`\ (label, pymatgen_structure, attributes)
         - Append structure from pymatgen structure or molecule object.
       * - :py:obj:`append_structure <aim2dat.strct.StructureCollection.append_structure>`\ (structure, label)
@@ -890,7 +970,7 @@ Package Contents
         - list: Return export methods. This property is depreciated and will be removed soon.
       * - :py:obj:`from_aiida_db <aim2dat.strct.StructureCollection.from_aiida_db>`\ (indices, group_label, use_uuid, raise_error)
         - `class` Import from the AiiDA database.
-      * - :py:obj:`from_file <aim2dat.strct.StructureCollection.from_file>`\ (file_path, labels, indices, raise_error, backend, file_format, backend_kwargs)
+      * - :py:obj:`from_file <aim2dat.strct.StructureCollection.from_file>`\ (file_path, labels, indices, raise_error, backend, file_format, wrap, check_overlap, backend_kwargs, \*\*backend_kwargs_)
         - `class` Import from hdf5-file. Calculated extras are not yet supported.
       * - :py:obj:`from_pandas_df <aim2dat.strct.StructureCollection.from_pandas_df>`\ (data_frame, indices, structure_column, exclude_columns, use_uuid, raise_error)
         - `class` Import from pandas data frame.
@@ -928,7 +1008,7 @@ Package Contents
         - Store structures in hdf5-file. Calculated extras are not yet supported.
       * - :py:obj:`to_aiida_db <aim2dat.strct.StructureCollection.to_aiida_db>`\ (keys, group_label, group_description)
         - Store structures into the AiiDA-database.
-      * - :py:obj:`to_file <aim2dat.strct.StructureCollection.to_file>`\ (file_path, keys)
+      * - :py:obj:`to_file <aim2dat.strct.StructureCollection.to_file>`\ (file_path, keys, backend, file_format, include_attributes, exclude_attributes, include_site_attributes, exclude_site_attributes, \*\*backend_kwargs)
         - Store structures in file. If the file suffix is ``'*.h(df)?5'``, the internal hdf5 format
       * - :py:obj:`to_pandas_df <aim2dat.strct.StructureCollection.to_pandas_df>`\ (keys, exclude_columns)
         - Create a pandas data frame of the object.
@@ -939,10 +1019,10 @@ Package Contents
       :type: List[str]
 
 
-      Labels assigened to the structures.
+      Labels assigned to the structures.
 
 
-   .. py:method:: append(label: str, elements: list, positions: list, pbc: list, cell: list = None, is_cartesian: bool = True, wrap: bool = False, kinds: list = None, attributes: dict = None, site_attributes: dict = None, extras: dict = None)
+   .. py:method:: append(label: str, elements: list, positions: list, pbc: list, cell: list = None, is_cartesian: bool = True, wrap: bool = False, check_overlap: bool = True, kinds: list = None, attributes: dict = None, site_attributes: dict = None, extras: dict = None)
 
       Append structure.
 
@@ -953,6 +1033,7 @@ Package Contents
                    * **cell** (*list or np.array*) -- Nested 3x3 list of the cell vectors.
                    * **is_cartesian** (*bool (optional)*) -- Whether the coordinates are cartesian or scaled.
                    * **wrap** (*bool (optional)*) -- Wrap atomic positions back into the unit cell.
+                   * **check_overlap** (*bool*) -- Whether to check if atomic sites are too close to each other.
                    * **kinds** (*list*) -- List of kind names (this allows custom kinds like Ni0, Ni1, ...). If None,
                      the elements will be used as the kind names.
                    * **attributes** (*dict*) -- Attributes stored within the structure object.
@@ -985,6 +1066,15 @@ Package Contents
 
       :Parameters: * **label** (*str*) -- String used to identify the structure.
                    * **file_path** (*str*) -- File path.
+                   * **attributes** (*dict*) -- Additional information about the structure.
+
+
+   .. py:method:: append_from_phonopy_atoms(label: str, phonopy_atoms: phonopy.structure.atoms, attributes: dict = None)
+
+      Append structure from phonopy atoms object.
+
+      :Parameters: * **label** (*str*) -- String used to identify the structure.
+                   * **phonopy_atoms** (*phonopy.structure.atoms*) -- phonopy atoms object.
                    * **attributes** (*dict*) -- Additional information about the structure.
 
 
@@ -1046,7 +1136,7 @@ Package Contents
                    * **raise_error** (*bool (optional)*) -- Whether to raise an error if one of the constraints is not met.
 
 
-   .. py:method:: from_file(file_path: str, labels: list = None, indices: Union[int, list, tuple, slice] = slice(None), raise_error: bool = True, backend: str = 'internal', file_format: str = None, backend_kwargs: dict = None)
+   .. py:method:: from_file(file_path: str, labels: list = None, indices: Union[int, list, tuple, slice] = slice(None), raise_error: bool = True, backend: str = 'internal', file_format: str = None, wrap: bool = False, check_overlap: bool = True, backend_kwargs: dict = None, **backend_kwargs_)
       :classmethod:
 
 
@@ -1064,7 +1154,10 @@ Package Contents
                      ``io.{module}.read_structure`` to ``'{module}'`` or from
                      ``{module}.read_{specification}_structure`` to ``'module-specification'``. If set to
                      ``None`` the corresponding function is searched based on the file name and suffix.
+                   * **wrap** (*bool*) -- Wrap atomic positions into the unit cell.
+                   * **check_overlap** (*bool*) -- Whether to check if atomic sites are too close to each other.
                    * **backend_kwargs** (*dict (optional)*) -- Arguments passed to the backend function.
+                   * **\*\*backend_kwargs** -- Arguments passed to the backend function.
 
       :returns: *aim2dat.strct.StructureCollection* -- Structure collection.
 
@@ -1225,13 +1318,36 @@ Package Contents
       :returns: *list* -- List containing dictionary of all structure nodes.
 
 
-   .. py:method:: to_file(file_path: str, keys=slice(None))
+   .. py:method:: to_file(file_path: str, keys=slice(None), backend: str = 'internal', file_format: str = None, include_attributes: list = None, exclude_attributes: list = None, include_site_attributes: list = None, exclude_site_attributes: list = None, **backend_kwargs)
 
       Store structures in file. If the file suffix is ``'*.h(df)?5'``, the internal hdf5 format
       is used, otherwise the ase Python package is used as backend.
 
       :Parameters: * **file_path** (*str*) -- File path.
                    * **keys** (*int, str, list, tuple, slice*) -- Keys for a subset of structures.
+                   * **backend** (*str (optional)*) -- Backend to be used to parse the structure file. Supported options are ``'ase'``
+                     and ``'internal'``.
+                   * **file_format** (*str or None (optional)*) -- File format of the backend. For ``'ase'``, please refer to the documentation of the
+                     package for a complete list. For ``'internal'``, the format translates from
+                     ``io.read_{file_format}_structure`` to ``'file_format'``. If set to ``None`` the
+                     corresponding function is searched based on the file name and suffix.
+                   * **include_attributes** (*list*) -- List of attributes that are written to file. If set to ``None`` all attributes are
+                     included and if set to ``[]`` no attributes are included. This parameter has no
+                     effect for the ``'ase'`` backend or if the file format/io function does not support
+                     additional information.
+                   * **exclude_attributes** (*list*) -- List of attributes that are not written to file. If set to ``None`` or to ``[]`` all
+                     attributes are included. This parameter has no effect if ``include_attributes`` is set,
+                     for the ``'ase'`` backend or if the file format/io function does not support additional
+                     information.
+                   * **include_site_attributes** (*list*) -- List of site attributes that are written to file. If set to ``None`` all site
+                     attributes are included and if set to ``[]`` no site attributes are included. This
+                     parameter has no effect for the ``'ase'`` backend or if the file format/io function
+                     does not support additional site information.
+                   * **exclude_site_attributes** (*list*) -- List of site attributes that are not written to file. If set to ``None`` or to ``[]``
+                     all site attributes are included. This parameter has no effect if
+                     ``include_site_attributes`` is set, for the ``'ase'`` backend or if the file format/io
+                     function does not support additional site information.
+                   * **\*\*backend_kwargs** -- Arguments passed to the backend function.
 
 
    .. py:method:: to_pandas_df(keys: Union[int, str, list, tuple, slice] = slice(None), exclude_columns: list = None) -> pandas.DataFrame
@@ -1246,7 +1362,7 @@ Package Contents
 
 
 
-.. py:class:: StructureImporter(structures: aim2dat.strct.structure_collection.StructureCollection = None, neglect_elemental_structures: bool = False)
+.. py:class:: StructureImporter(structures: aim2dat.strct.structure_collection.StructureCollection = None, neglect_elemental_structures: bool = False, verbose: bool = True)
 
 
    Bases: :py:obj:`aim2dat.strct.constraints_mixin.ConstraintsMixin`
@@ -1280,10 +1396,12 @@ Package Contents
         - Append structure via the database-id.
       * - :py:obj:`generate_random_crystals <aim2dat.strct.StructureImporter.generate_random_crystals>`\ (formulas, excl_space_groups, tol_tuples, molecular, dimensions, bin_size, max_atoms, max_structures, max_structures_per_cs, max_structures_per_sg, volume_factor)
         - Generate random crystals using the PyXtaL library.
+      * - :py:obj:`import_from_h3 <aim2dat.strct.StructureImporter.import_from_h3>`\ (exclude_pks)
+        - Import structures from the hybrid 3 database.
       * - :py:obj:`import_from_mofxdb <aim2dat.strct.StructureImporter.import_from_mofxdb>`\ (name, mofid, mofkey, vf_range, lcd_range, pld_range, sa_m2g_range, sa_m2cm3_range, adsorbates, database, store_uptake, query_limit)
         - Import structures from the MOFX database using the fetch function.
       * - :py:obj:`import_from_mp <aim2dat.strct.StructureImporter.import_from_mp>`\ (formulas, api_key, compatible_only, conv_unit_cell, property_data, structure_type)
-        - Import structures from the crystal database Materials Project using the pymatgen interface.
+        - Import structures from the crystal database Materials Project.
       * - :py:obj:`import_from_optimade <aim2dat.strct.StructureImporter.import_from_optimade>`\ (formulas, database_id, api_version, optimade_url, timeout)
         - Import crystal structures using the optimade-API.
       * - :py:obj:`import_from_oqmd <aim2dat.strct.StructureImporter.import_from_oqmd>`\ (formulas, query_limit)
@@ -1303,6 +1421,10 @@ Package Contents
 
 
       Whether to neglect elemental phases.
+
+   .. py:attribute:: verbose
+      :value: True
+
 
 
    .. py:property:: attribute_constraints
@@ -1344,8 +1466,8 @@ Package Contents
                    * **property_data** (*list (optional)*) -- Extra data that is queried for each entry. The properties need to be passed as a list
                      of strings (e.g. ``['el_band_structure', 'el_dos']`` to obtain the electronic band
                      structure and the electronic density of states).
-                   * **structure_type** (*str (optional)*) -- Materials project includes the initial and final (relaxed) stucture in the database.
-                     The intial or final structure can be queried by setting this attribute
+                   * **structure_type** (*str (optional)*) -- Materials project includes the initial and final (relaxed) structure in the database.
+                     The initial or final structure can be queried by setting this attribute
                      to ``initial`` or ``final``, respectively.
 
 
@@ -1372,10 +1494,17 @@ Package Contents
                    * **volume_factor** (*float (optional)*) -- Volume factor used to generate the crystal. The default value is ``1.0``.
 
 
+   .. py:method:: import_from_h3(exclude_pks: list = (296, 301, 313, 1453, 1463, 1871))
+
+      Import structures from the hybrid 3 database.
+
+      :Parameters: **exclude_pks** (*list*) -- List of dataset primary keys that are excluded from the query.
+
+
    .. py:method:: import_from_mofxdb(name: str = None, mofid: str = None, mofkey: str = None, vf_range: tuple = (None, None), lcd_range: tuple = (None, None), pld_range: tuple = (None, None), sa_m2g_range: tuple = (None, None), sa_m2cm3_range: tuple = (None, None), adsorbates: Union[str, List[str]] = None, database: str = None, store_uptake: bool = False, query_limit: int = 1000) -> aim2dat.strct.structure_collection.StructureCollection
 
       Import structures from the MOFX database using the fetch function.
-      If no parameters are set, the whole dabatabse will be imported.
+      If no parameters are set, the whole database will be imported.
 
       :Parameters: * **name** (*str (optional)*) -- Name of the MOF in the corresponding DB.
                    * **mofid** (*str (optional)*) -- The unique ID for the MOF.
@@ -1394,7 +1523,7 @@ Package Contents
 
    .. py:method:: import_from_mp(formulas: Union[str, List[str]], api_key: str, compatible_only: bool = True, conv_unit_cell: bool = False, property_data: list = [], structure_type: str = 'initial') -> aim2dat.strct.structure_collection.StructureCollection
 
-      Import structures from the crystal database Materials Project using the pymatgen interface.
+      Import structures from the crystal database Materials Project.
 
       :Parameters: * **formulas** (*str or list of str*) -- List of chemical formulas or systems that are queried
                      from the database. E.g. ``'Fe2O3'`` - defined chemical composition,
@@ -1525,7 +1654,7 @@ Package Contents
         - list: Return calculation methods. This property is depreciated and will be removed soon.
       * - :py:obj:`calc_angle <aim2dat.strct.StructureOperations.calc_angle>`\ (site_index1, site_index2, site_index3, backfold_positions)
         - Calculate angle between three atoms.
-      * - :py:obj:`calc_coordination <aim2dat.strct.StructureOperations.calc_coordination>`\ (indices, r_max, method, min_dist_delta, n_nearest_neighbours, radius_type, atomic_radius_delta, econ_tolerance, econ_conv_threshold, voronoi_weight_type, voronoi_weight_threshold, okeeffe_weight_threshold, get_statistics)
+      * - :py:obj:`calc_coordination <aim2dat.strct.StructureOperations.calc_coordination>`\ (indices, r_max, method, min_dist_delta, n_nearest_neighbours, radius_type, atomic_radius_delta, econ_tolerance, econ_conv_threshold, voronoi_weight_type, voronoi_weight_threshold, okeeffe_weight_threshold)
         - Calculate coordination environment of each atomic site.
       * - :py:obj:`calc_dihedral_angle <aim2dat.strct.StructureOperations.calc_dihedral_angle>`\ (site_index1, site_index2, site_index3, site_index4, backfold_positions)
         - Calculate dihedral angle between four atoms.
@@ -1541,12 +1670,14 @@ Package Contents
         - Calculate the formation energies and stabilities of all structures.
       * - :py:obj:`calc_voronoi_tessellation <aim2dat.strct.StructureOperations.calc_voronoi_tessellation>`\ (r_max)
         - Calculate voronoi polyhedron for each atomic site.
-      * - :py:obj:`compare_sites_via_coordination <aim2dat.strct.StructureOperations.compare_sites_via_coordination>`\ (key1, key2, site_index1, site_index2, distinguish_kinds, threshold, \*\*cn_kwargs)
+      * - :py:obj:`compare_sites_via_coordination <aim2dat.strct.StructureOperations.compare_sites_via_coordination>`\ (key1, key2, site_index1, site_index2, distance_threshold, rel, distinguish_kinds, threshold, \*\*cn_kwargs)
         - Compare two atomic sites based on their coordination and the distances to their neighbour
       * - :py:obj:`compare_sites_via_ffingerprint <aim2dat.strct.StructureOperations.compare_sites_via_ffingerprint>`\ (key1, key2, site_index1, site_index2, r_max, delta_bin, sigma, use_weights, use_legacy_smearing, distinguish_kinds)
         - Calculate similarity of two atom sites.
       * - :py:obj:`compare_structures_via_comp_sym <aim2dat.strct.StructureOperations.compare_structures_via_comp_sym>`\ (key1, key2, symprec, angle_tolerance, hall_number)
         - Compare two structures merely based on the composition and space group.
+      * - :py:obj:`compare_structures_via_coordination <aim2dat.strct.StructureOperations.compare_structures_via_coordination>`\ (key1, key2, distance_threshold, rel, distinguish_kinds, \*\*cn_kwargs)
+        - Compare two structures based on the coordination of each site.
       * - :py:obj:`compare_structures_via_direct_comp <aim2dat.strct.StructureOperations.compare_structures_via_direct_comp>`\ (key1, key2, symprec, angle_tolerance, hall_number, no_idealize, length_threshold, angle_threshold, position_threshold, distinguish_kinds)
         - Compare structures by comparing lattice vectors, angles and scaled positions.
       * - :py:obj:`compare_structures_via_ffingerprint <aim2dat.strct.StructureOperations.compare_structures_via_ffingerprint>`\ (key1, key2, r_max, delta_bin, sigma, use_weights, use_legacy_smearing, distinguish_kinds)
@@ -1558,12 +1689,14 @@ Package Contents
       * - :py:obj:`delete_atoms <aim2dat.strct.StructureOperations.delete_atoms>`\ (elements, site_indices, change_label)
         - Delete atoms by element, list of elements, site index  or list of site indices.
       * - :py:obj:`find_duplicates_via_comp_sym <aim2dat.strct.StructureOperations.find_duplicates_via_comp_sym>`\ (confined, remove_structures, symprec, angle_tolerance, hall_number)
-        - Find duplicate structures coimparing the composition and space group.
+        - Find duplicate structures comparing the composition and space group.
+      * - :py:obj:`find_duplicates_via_coordination <aim2dat.strct.StructureOperations.find_duplicates_via_coordination>`\ (confined, remove_structures, distance_threshold, rel, distinguish_kinds, \*\*cn_kwargs)
+        - Find duplicate structures comparing the coordination of each site.
       * - :py:obj:`find_duplicates_via_direct_comp <aim2dat.strct.StructureOperations.find_duplicates_via_direct_comp>`\ (confined, remove_structures, symprec, angle_tolerance, hall_number, no_idealize, length_threshold, angle_threshold, position_threshold, distinguish_kinds)
         - Find duplicate structures comparing directly the lattice parameters and positions of the
       * - :py:obj:`find_duplicates_via_ffingerprint <aim2dat.strct.StructureOperations.find_duplicates_via_ffingerprint>`\ (confined, remove_structures, threshold, r_max, delta_bin, sigma, use_weights, use_legacy_smearing, distinguish_kinds)
         - Find duplicate structures using the FFingerprint method.
-      * - :py:obj:`find_eq_sites_via_coordination <aim2dat.strct.StructureOperations.find_eq_sites_via_coordination>`\ (key, distinguish_kinds, threshold, \*\*cn_kwargs)
+      * - :py:obj:`find_eq_sites_via_coordination <aim2dat.strct.StructureOperations.find_eq_sites_via_coordination>`\ (key, distinguish_kinds, distance_threshold, rel, \*\*cn_kwargs)
         - Find equivalent sites by comparing the coordination of each site and its distance to the
       * - :py:obj:`find_eq_sites_via_ffingerprint <aim2dat.strct.StructureOperations.find_eq_sites_via_ffingerprint>`\ (key, r_max, delta_bin, sigma, use_weights, use_legacy_smearing, distinguish_kinds, threshold)
         - Find equivalent sites by comparing the F-Fingerprint of each site.
@@ -1574,7 +1707,7 @@ Package Contents
       * - :py:obj:`manipulation_methods <aim2dat.strct.StructureOperations.manipulation_methods>`\ ()
         - list: Return manipulation methods. This property is depreciated and will be removed soon.
       * - :py:obj:`perform_analysis <aim2dat.strct.StructureOperations.perform_analysis>`\ (method, kwargs)
-        - Perform structure analaysis using an external method.
+        - Perform structure analysis using an external method.
       * - :py:obj:`perform_manipulation <aim2dat.strct.StructureOperations.perform_manipulation>`\ (method, kwargs)
         - Perform structure manipulation using an external method.
       * - :py:obj:`run_pipeline <aim2dat.strct.StructureOperations.run_pipeline>`\ ()
@@ -1661,7 +1794,7 @@ Package Contents
                 returned.
 
 
-   .. py:method:: calc_coordination(indices: Union[int, list, tuple] = None, r_max: float = 10.0, method: str = 'atomic_radius', min_dist_delta: float = 0.1, n_nearest_neighbours: int = 5, radius_type: str = 'chen_manz', atomic_radius_delta: float = 0.0, econ_tolerance: float = 0.5, econ_conv_threshold: float = 0.001, voronoi_weight_type: float = 'rel_solid_angle', voronoi_weight_threshold: float = 0.5, okeeffe_weight_threshold: float = 0.5, get_statistics: bool = True) -> Union[dict, list]
+   .. py:method:: calc_coordination(indices: Union[int, list, tuple] = None, r_max: float = 10.0, method: str = 'atomic_radius', min_dist_delta: float = 0.1, n_nearest_neighbours: int = 5, radius_type: str = 'chen_manz', atomic_radius_delta: float = 0.0, econ_tolerance: float = 0.5, econ_conv_threshold: float = 0.001, voronoi_weight_type: float = 'rel_solid_angle', voronoi_weight_threshold: float = 0.5, okeeffe_weight_threshold: float = 0.5) -> Union[dict, list]
 
       Calculate coordination environment of each atomic site.
 
@@ -1689,8 +1822,6 @@ Package Contents
                      This parameter is depreciated and will be removed in a future version.
                      The original results can be obtained by using the ``voronoi_weight_threshold``
                      parameter and setting ``voronoi_weight_type`` to ``'rel_solid_angle'``.
-                   * **get_statistics** (*bool (optional)*) -- If set to ``False`` only the ``'sites'`` list is returned without average/min/max
-                     values for the distances and coordination numbers.
 
       :returns: *dict* -- Dictionary containing the coordination information of the structure.
 
@@ -1736,7 +1867,7 @@ Package Contents
       The calculation is based on equation (3) in :doi:`10.1063/1.3079326`.
 
       :Parameters: * **r_max** (*float (optional)*) -- Cut-off value for the maximum distance between two atoms in angstrom.
-                   * **delta_bin** (*float (optional)*) -- Bin size to descritize the function in angstrom.
+                   * **delta_bin** (*float (optional)*) -- Bin size to discretize the function in angstrom.
                    * **sigma** (*float (optional)*) -- Smearing parameter for the Gaussian function.
                    * **use_legacy_smearing** (*bool*) -- Use the depreciated smearing method.
                    * **distinguish_kinds** (*bool (optional)*) -- Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
@@ -1797,7 +1928,7 @@ Package Contents
       :returns: *list* -- List of voronoi details for each atomic site.
 
 
-   .. py:method:: compare_sites_via_coordination(key1: Union[str, int], key2: Union[str, int], site_index1: int, site_index2: int, distinguish_kinds: bool = False, threshold: float = 0.01, **cn_kwargs)
+   .. py:method:: compare_sites_via_coordination(key1: Union[str, int], key2: Union[str, int], site_index1: int, site_index2: int, distance_threshold: float = 0.01, rel: bool = True, distinguish_kinds: bool = False, threshold: float = None, **cn_kwargs)
 
       Compare two atomic sites based on their coordination and the distances to their neighbour
       atoms.
@@ -1808,7 +1939,8 @@ Package Contents
                    * **site_index2** (*int*) -- Index of the site.
                    * **distinguish_kinds** (*bool (optional)*) -- Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
                      different elements if ``True``.
-                   * **threshold** (*float (optional)*) -- Threshold to consider two sites equivalent.
+                   * **distance_threshold** (*float*) -- Threshold to consider two sites equivalent.
+                   * **rel** (*bool*) -- Whether to use relative threshold to consider two neighbouring atoms equivalent.
                    * **cn_kwargs** -- Optional keyword arguments passed on to the ``calc_coordination`` function.
 
       :returns: *bool* -- Whether the two sites are equivalent or not.
@@ -1825,7 +1957,7 @@ Package Contents
                    * **site_index1** (*int*) -- Index of the site.
                    * **site_index2** (*int*) -- Index of the site.
                    * **r_max** (*float (optional)*) -- Cut-off value for the maximum distance between two atoms in angstrom.
-                   * **delta_bin** (*float (optional)*) -- Bin size to descritize the function in angstrom.
+                   * **delta_bin** (*float (optional)*) -- Bin size to discretize the function in angstrom.
                    * **sigma** (*float (optional)*) -- Smearing parameter for the Gaussian function.
                    * **use_weights** (*bool (optional)*) -- Whether to use importance weights for the element pairs.
                    * **use_legacy_smearing** (*bool*) -- Use the depreciated smearing method.
@@ -1853,6 +1985,24 @@ Package Contents
       :returns: *bool* -- Returns ``True`` if the structures match and otherwise ``False``.
 
 
+   .. py:method:: compare_structures_via_coordination(key1: Union[str, int], key2: Union[str, int], distance_threshold: float = 0.1, rel: bool = True, distinguish_kinds: bool = False, **cn_kwargs) -> bool
+
+      Compare two structures based on the coordination of each site.
+
+      :Parameters: * **key1** (*str, int, list or tuple*) -- Index or label of the structure or list/tuple of indices or labels of several
+                     structures.
+                   * **key2** (*str, int, list, tuple or None*) -- Index or label of the structure or list/tuple of indices or labels of several
+                     structures. If set to ``None``, all structures given with ``key1`` are compared
+                     to each other. Otherwise, ``key1`` and ``key2`` are compared pair-wise (in this
+                     case, ``key1`` and ``key2`` must be of same length).
+                   * **distance_threshold** (*float*) -- Distance threshold to consider two neighbouring atoms equivalent.
+                   * **rel** (*bool*) -- Whether to use relative threshold to consider two neighbouring atoms equivalent.
+                   * **distinguish_kinds** (*bool (optional)*) -- Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
+                     different elements if ``True``.
+
+      :returns: *bool* -- Returns ``True`` if the structures match and otherwise ``False``.
+
+
    .. py:method:: compare_structures_via_direct_comp(key1: Union[str, int], key2: Union[str, int], symprec: float = 0.005, angle_tolerance: float = -1.0, hall_number: float = 0, no_idealize: bool = False, length_threshold: float = 0.08, angle_threshold: float = 0.03, position_threshold: float = 0.025, distinguish_kinds: bool = False) -> bool
 
       Compare structures by comparing lattice vectors, angles and scaled positions.
@@ -1871,7 +2021,7 @@ Package Contents
                      to each other. Otherwise, ``key1`` and ``key2`` are compared pair-wise (in this
                      case, ``key1`` and ``key2`` must be of same length).
                    * **r_max** (*float (optional)*) -- Cut-off value for the maximum distance between two atoms in angstrom.
-                   * **delta_bin** (*float (optional)*) -- Bin size to descritize the function in angstrom.
+                   * **delta_bin** (*float (optional)*) -- Bin size to discretize the function in angstrom.
                    * **sigma** (*float (optional)*) -- Smearing parameter for the Gaussian function.
                    * **use_weights** (*bool (optional)*) -- Whether to use importance weights for the element pairs.
                    * **use_legacy_smearing** (*bool*) -- Use the depreciated smearing method.
@@ -1915,7 +2065,7 @@ Package Contents
 
    .. py:method:: find_duplicates_via_comp_sym(confined: list = None, remove_structures: bool = False, symprec: float = 0.005, angle_tolerance: float = -1.0, hall_number: int = 0) -> List[Tuple[str]]
 
-      Find duplicate structures coimparing the composition and space group.
+      Find duplicate structures comparing the composition and space group.
 
       :Parameters: * **confined** (*list or None (optional)*) -- Confine comparison to a subset of the structure collection by giving a minimum and
                      maximum index.
@@ -1924,6 +2074,21 @@ Package Contents
                    * **angle_tolerance** (*float (optional)*) -- Tolerance parameter for spglib.
                    * **hall_number** (*int (optional)*) -- The argument to constrain the space-group-type search only for the Hall symbol
                      corresponding to it.
+
+      :returns: *list* -- List of tuples containing the indices of the found duplicate pairs.
+
+
+   .. py:method:: find_duplicates_via_coordination(confined: list = None, remove_structures: bool = False, distance_threshold: float = 0.1, rel: bool = True, distinguish_kinds: bool = False, **cn_kwargs) -> List[Tuple[str]]
+
+      Find duplicate structures comparing the coordination of each site.
+
+      :Parameters: * **confined** (*list or None (optional)*) -- Confine comparison to a subset of the structure collection by giving a minimum and
+                     maximum index.
+                   * **remove_structures** (*bool (optional)*) -- Whether to remove the duplicate structures.
+                   * **distance_threshold** (*float*) -- Distance threshold to consider two neighbouring atoms equivalent.
+                   * **rel** (*bool*) -- Whether to use relative threshold to consider two neighbouring atoms equivalent.
+                   * **distinguish_kinds** (*bool (optional)*) -- Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
+                     different elements if ``True``.
 
       :returns: *list* -- List of tuples containing the indices of the found duplicate pairs.
 
@@ -1963,7 +2128,7 @@ Package Contents
       :returns: *list* -- List of tuples containing the indices of the found duplicate pairs.
 
 
-   .. py:method:: find_eq_sites_via_coordination(key: Union[str, int], distinguish_kinds: bool = False, threshold: float = 0.01, **cn_kwargs)
+   .. py:method:: find_eq_sites_via_coordination(key: Union[str, int], distinguish_kinds: bool = False, distance_threshold: float = 0.01, rel: bool = True, **cn_kwargs)
 
       Find equivalent sites by comparing the coordination of each site and its distance to the
       neighbour atoms.
@@ -1971,7 +2136,8 @@ Package Contents
       :Parameters: * **key** (*str or int*) -- Index or label of the structure.
                    * **distinguish_kinds** (*bool (optional)*) -- Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
                      different elements if ``True``.
-                   * **threshold** (*float (optional)*) -- Threshold to consider two sites equivalent.
+                   * **distance_threshold** (*float*) -- Distance threshold to consider two neighbouring atoms equivalent.
+                   * **rel** (*bool*) -- Whether to use relative threshold to consider two neighbouring atoms equivalent.
                    * **cn_kwargs** -- Optional keyword arguments passed on to the ``calc_coordination`` function.
 
       :returns: *dict* -- Dictionary grouping equivalent sites.
@@ -1983,7 +2149,7 @@ Package Contents
 
       :Parameters: * **key** (*str or int*) -- Index or label of the structure.
                    * **r_max** (*float (optional)*) -- Cut-off value for the maximum distance between two atoms in angstrom.
-                   * **delta_bin** (*float (optional)*) -- Bin size to descritize the function in angstrom.
+                   * **delta_bin** (*float (optional)*) -- Bin size to discretize the function in angstrom.
                    * **sigma** (*float (optional)*) -- Smearing parameter for the Gaussian function.
                    * **use_weights** (*bool*) -- Whether to use importance weights for the element pairs.
                    * **use_legacy_smearing** (*bool*) -- Use the depreciated smearing method.
@@ -2019,7 +2185,7 @@ Package Contents
 
    .. py:method:: perform_analysis(method: collections.abc.Callable, kwargs: dict = None)
 
-      Perform structure analaysis using an external method.
+      Perform structure analysis using an external method.
 
       :Parameters: * **method** (*function*) -- Analysis function.
                    * **kwargs** (*dict*) -- Arguments to be passed to the function.
@@ -2048,7 +2214,7 @@ Package Contents
       Scale the unit cell of the structure, supporting isotropic and anisotropic strain,
       and pressure-based strain.
 
-      :Parameters: * **scaling_factors** (*float, list of floats, or arry-like, optional*) -- Scaling factor(s) to scale the unit cell.
+      :Parameters: * **scaling_factors** (*float, list of floats, or array-like, optional*) -- Scaling factor(s) to scale the unit cell.
                      - If a single float, isotropic scaling is applied.
                      - If a list of 3 floats or a 1D array, anisotropic scaling is
                        applied along the principal axes.
@@ -2140,7 +2306,7 @@ Package Contents
       miller indices.
 
       :Parameters: * **miller_indices** (*list or tuple (optional)*) -- Miller indices of the surface. The default value is ``(1, 0, 0)``.
-                   * **nr_layers** (*int (optional)*) -- Number of repititions of the underlying periodic surface cell. The default
+                   * **nr_layers** (*int (optional)*) -- Number of repetitions of the underlying periodic surface cell. The default
                      value is ``5``.
                    * **periodic** (*bool (optional)*) -- Whether to apply periodic boundary conditions in the direction normal to the
                      surface plane. The default value is ``False``.

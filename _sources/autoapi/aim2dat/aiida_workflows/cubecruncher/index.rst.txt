@@ -1,0 +1,21 @@
+aim2dat.aiida_workflows.cubecruncher
+====================================
+
+.. py:module:: aim2dat.aiida_workflows.cubecruncher
+
+.. autoapi-nested-parse::
+
+   AiiDA framework for the software package cubecruncher.
+
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/aim2dat/aiida_workflows/cubecruncher/calcjobs/index
+   /autoapi/aim2dat/aiida_workflows/cubecruncher/parsers/index
+
+

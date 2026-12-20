@@ -9,6 +9,15 @@ aim2dat.plots
 
 
 
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/aim2dat/plots/matplotlib_style_sheets/index
+
+
 Classes
 -------
 
@@ -712,7 +721,7 @@ Package Contents
       :Parameters: * **data_label** (*str*) -- Internal label used to plot and compare multiple data sets.
                    * **energy** (*list*) -- List of energy values.
                    * **pdos** (*list*) -- List of projected density of states data. The list should consist of dictionaries with
-                     the orbital labels as keys and the pdos as values. Additionallly, the element and/or
+                     the orbital labels as keys and the pdos as values. Additionally, the element and/or
                      kind of the atom should be included.
                    * **unit_x** (*str (optional)*) -- Unit of the energy. The default value is ``'eV'``.
                    * **shift_dos** (*float (optional)*) -- Shift the density of states by constant value. The default value is ``0.0``.
@@ -1976,7 +1985,7 @@ Package Contents
       :Parameters: * **data_label** (*str*) -- Internal label used to plot and compare multiple data sets.
                    * **energy** (*list*) -- List of energy values.
                    * **pdos** (*list*) -- List of projected density of states data. The list should consist of dictionaries with
-                     the orbital labels as keys and the pdos as values. Additionallly, the element and/or
+                     the orbital labels as keys and the pdos as values. Additionally, the element and/or
                      kind of the atom should be included.
                    * **unit_x** (*str (optional)*) -- Unit of the energy. The default value is ``'eV'``.
                    * **shift_dos** (*float (optional)*) -- Shift the density of states by constant value. The default value is ``0.0``.
@@ -2579,6 +2588,8 @@ Package Contents
         - List of values to set ticks on the y-axis.
       * - :py:obj:`data_labels <aim2dat.plots.PartialRDFPlot.data_labels>`
         - List of labels for all data sets.
+      * - :py:obj:`element_pairs <aim2dat.plots.PartialRDFPlot.element_pairs>`
+        - Set element pairs (and order) to b plotted.
       * - :py:obj:`equal_aspect_ratio <aim2dat.plots.PartialRDFPlot.equal_aspect_ratio>`
         - Set equal aspect ratio of the plot(s).
       * - :py:obj:`legend_bbox_to_anchor <aim2dat.plots.PartialRDFPlot.legend_bbox_to_anchor>`
@@ -2659,6 +2670,8 @@ Package Contents
         - Create default grid for multiple plots.
       * - :py:obj:`import_ffingerprint <aim2dat.plots.PartialRDFPlot.import_ffingerprint>`\ (data_label, bins, fingerprints, x_unit)
         - Import F-Fingerprint functions.
+      * - :py:obj:`import_rdf <aim2dat.plots.PartialRDFPlot.import_rdf>`\ (data_label, bins, rdf_prefix, x_unit, \*\*rdfs)
+        - Import a data set of radial distribution functions.
       * - :py:obj:`plot <aim2dat.plots.PartialRDFPlot.plot>`\ (data_labels, plot_title, plot_name, subplot_assignment)
         - Plot the data sets.
       * - :py:obj:`reset_gridspec <aim2dat.plots.PartialRDFPlot.reset_gridspec>`\ ()
@@ -2743,6 +2756,12 @@ Package Contents
       List of labels for all data sets.
 
       :type: list
+
+   .. py:property:: element_pairs
+      :type: Union[tuple, None]
+
+
+      Set element pairs (and order) to b plotted.
 
    .. py:property:: equal_aspect_ratio
 
@@ -2932,6 +2951,8 @@ Package Contents
       :type: tuple or list
 
    .. py:property:: x_unit
+      :type: Union[str, None]
+
 
       Set unit of the x coordinate.
 
@@ -2978,6 +2999,18 @@ Package Contents
                    * **fingerprints** (*dict*) -- Dictionary with the keys being the element pairs as tuples and the fingerprint
                      functions as values.
                    * **x_unit** (*str or None (optional)*) -- Unit of the x-axis.
+
+
+   .. py:method:: import_rdf(data_label: str, bins: list, rdf_prefix: Union[str, None] = 'el_', x_unit: Union[str, None] = None, **rdfs)
+
+      Import a data set of radial distribution functions.
+
+      :Parameters: * **data_label** (*str*) -- Internal label used to plot and compare multiple data sets.
+                   * **bins** (*list*) -- Bins of the distance.
+                   * **rdf_tpye** (*str or None*) -- If not ``None`` only radial distribution functions with the specific prefix are
+                     imported, i.e. ``'el_'`` or ``'atomic'``.
+                   * **x_unit** (*str or None*) -- Unit of the x-axis.
+                   * **rdfs** -- Element pairs and rdf functions as keys and values.
 
 
    .. py:method:: plot(data_labels, plot_title=None, plot_name='plot.png', subplot_assignment=None)

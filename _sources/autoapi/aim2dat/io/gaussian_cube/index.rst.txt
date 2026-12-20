@@ -1,0 +1,43 @@
+aim2dat.io.gaussian_cube
+========================
+
+.. py:module:: aim2dat.io.gaussian_cube
+
+.. autoapi-nested-parse::
+
+   Module of functions to read/write Gaussian cube files.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   aim2dat.io.gaussian_cube.read_gaussian_cube_file
+   aim2dat.io.gaussian_cube.write_gaussian_cube_file
+
+
+Module Contents
+---------------
+
+.. py:function:: read_gaussian_cube_file(file_path: str, unit: str = 'angstrom', get_data: bool = True) -> dict
+
+   Read Gaussian cube file.
+
+   :Parameters: * **file_path** (*str*) -- File path or file content.
+                * **unit** (*str*) -- Length unit of the returned cell parameters and positions.
+                * **get_data** (*bool*) -- Whether to return the cube data in addition to the structural data.
+
+   :returns: *dict* -- Dictionary containing the structural data.
+
+
+.. py:function:: write_gaussian_cube_file(file_path: str, structure: Union[aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list])
+
+   Write Gaussian cube file. Cube data needs to present in the `attributes` dictionary.
+
+   :Parameters: * **file_path** (*str*) -- Path to Gaussian cube file.
+                * **structure** (*aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list*) -- Structure object, StructureCollection object or list of Structure objects. For the latter
+                  two cases the first item/structure is written to file.
+
+

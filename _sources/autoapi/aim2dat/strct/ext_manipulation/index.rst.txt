@@ -15,6 +15,7 @@ Submodules
 .. toctree::
    :maxdepth: 1
 
+   /autoapi/aim2dat/strct/ext_manipulation/add_atom/index
    /autoapi/aim2dat/strct/ext_manipulation/decorator/index
 
 
@@ -31,6 +32,7 @@ Functions
 
 .. autoapisummary::
 
+   aim2dat.strct.ext_manipulation.add_atom_prototype
    aim2dat.strct.ext_manipulation.add_functional_group
    aim2dat.strct.ext_manipulation.add_structure_coord
    aim2dat.strct.ext_manipulation.add_structure_position
@@ -50,6 +52,23 @@ Package Contents
 
    Error in case distances between atom sites are too short or too long.
 
+
+
+.. py:function:: add_atom_prototype(structure: aim2dat.strct.structure.Structure, indices: list, elements: list = ['H'], bond_lengths: list = [1.0], change_label: bool = False, **cn_kwargs)
+
+   Add atom(s) based on a tetrahdedral, planar or linear prototype.
+
+   :Parameters: * **structure** (*aim2dat.strct.Structure*) -- Structure to which the atom(s) is(are) added.
+                * **indices** (*list*) -- Indices of the sites that the atoms are attached to.
+                * **elements** (*list*) -- List of elements to add.
+                * **bond_lengths** (*list*) -- Distance(s) to the site that the atoms are added.
+                * **change_label** (*bool*) -- Add suffix to the label of the new structure highlighting the performed manipulation.
+                * **cn_kwargs** -- Optional keyword arguments passed on to the ``calc_coordination`` function.
+
+   :raises ValueError / TypeError: Elments are given in the wrong format.
+   :raises ValueError: Number of given bond lengths and elements differ.
+   :raises ValueError: If no prototype is found for one of the sites.
+   :raises ValueError: If adding the atoms fails.
 
 
 .. py:function:: add_functional_group(structure: aim2dat.strct.structure.Structure, wrap: bool = False, host_index: int = 0, functional_group: str = 'CH3', bond_length: float = 1.25, r_max: float = 15.0, cn_method: str = 'minimum_distance', min_dist_delta: float = 0.1, n_nearest_neighbours: int = 5, econ_tolerance: float = 0.5, econ_conv_threshold: float = 0.001, voronoi_weight_type: float = 'rel_solid_angle', voronoi_weight_threshold: float = 0.5, okeeffe_weight_threshold: float = 0.5, change_label: bool = False) -> aim2dat.strct.structure.Structure
@@ -123,12 +142,14 @@ Package Contents
    :raises ValueError: If any distance between atoms is outside the threshold.
 
 
-.. py:function:: add_structure_position(structure: aim2dat.strct.structure.Structure, position: List[float], guest_structure: Union[aim2dat.strct.structure.Structure, str] = 'CH3', wrap: bool = False, dist_threshold: Union[dict, list, float, int, str, None] = None, change_label: bool = False) -> aim2dat.strct.structure.Structure
+.. py:function:: add_structure_position(structure: aim2dat.strct.structure.Structure, position: Union[list, float], guest_structure: Union[aim2dat.strct.structure.Structure, str] = 'CH3', wrap: bool = False, dist_threshold: Union[dict, list, float, int, str, None] = None, change_label: bool = False) -> aim2dat.strct.structure.Structure
 
    Add structure at a defined position.
 
    :Parameters: * **structure** (*aim2dat.strct.Structure*) -- Structure to which the guest structure is added.
-                * **position** (*list of floats*) -- Position of the guest structure.
+                * **position** (*list of floats or list of lists of floats*) -- Position of the guest structure. If list with xyz is given the center of the molecule will
+                  be placed at this position.
+                  IF a list of lists with xyz is given then the molecule will placed at these positions.
                 * **guest_structure** (*str or aim2dat.strct.Structure (optional)*) -- A representation of the guest structure given as a string of a functional group or molecule
                   (viable options are ``'CH3'``, ``'COOH'``, ``'H2O'``, ``'NH2'``, ``'NO2'`` or ``'OH'``), a
                   ``Structure`` object (bond direction is assumed to be the ``[-1.0, 0.0, 0.0]`` direction)
@@ -162,10 +183,10 @@ Package Contents
                   (viable options are ``'CH3'``, ``'COOH'``, ``'H2O'``, ``'NH2'``, ``'NO2'`` or ``'OH'``), a
                   ``Structure`` object or the element symbol to add one single atom.
                 * **max_tries** (*int*) -- Number of tries to add the guest structure. A try is rejected via the criteria given by
-                  the ``dist_treshold`` parameter.
+                  the ``dist_threshold`` parameter.
                 * **random_seed** (*int or None (optional)*) -- Specify the random seed to ensure reproducible results.
                 * **random_nrs** (*list or None (optional)*) -- List of random numbers used to derive the position and rotation of the guest molecule. It
-                  should contain ``max_tries * 7`` entries to cover the maximum amout of tries.
+                  should contain ``max_tries * 7`` entries to cover the maximum amount of tries.
                 * **dist_threshold** (*dict, list, float, int, str or None (optional)*) -- Check the distances between all site pairs of the host and guest structure to ensure that
                   none of the added atoms collide or are too far apart. For example, ``0.8`` to ensure a
                   minimum distance of ``0.8`` for all site pairs. A list ``[0.8, 1.5]`` adds a check for

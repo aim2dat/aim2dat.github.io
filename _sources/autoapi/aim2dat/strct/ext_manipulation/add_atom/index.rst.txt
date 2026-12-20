@@ -1,0 +1,39 @@
+aim2dat.strct.ext_manipulation.add_atom
+=======================================
+
+.. py:module:: aim2dat.strct.ext_manipulation.add_atom
+
+.. autoapi-nested-parse::
+
+   Methods to add one or several atoms.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   aim2dat.strct.ext_manipulation.add_atom.add_atom_prototype
+
+
+Module Contents
+---------------
+
+.. py:function:: add_atom_prototype(structure: aim2dat.strct.structure.Structure, indices: list, elements: list = ['H'], bond_lengths: list = [1.0], change_label: bool = False, **cn_kwargs)
+
+   Add atom(s) based on a tetrahdedral, planar or linear prototype.
+
+   :Parameters: * **structure** (*aim2dat.strct.Structure*) -- Structure to which the atom(s) is(are) added.
+                * **indices** (*list*) -- Indices of the sites that the atoms are attached to.
+                * **elements** (*list*) -- List of elements to add.
+                * **bond_lengths** (*list*) -- Distance(s) to the site that the atoms are added.
+                * **change_label** (*bool*) -- Add suffix to the label of the new structure highlighting the performed manipulation.
+                * **cn_kwargs** -- Optional keyword arguments passed on to the ``calc_coordination`` function.
+
+   :raises ValueError / TypeError: Elments are given in the wrong format.
+   :raises ValueError: Number of given bond lengths and elements differ.
+   :raises ValueError: If no prototype is found for one of the sites.
+   :raises ValueError: If adding the atoms fails.
+
+

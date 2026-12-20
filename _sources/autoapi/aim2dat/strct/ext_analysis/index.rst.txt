@@ -15,6 +15,7 @@ Submodules
 .. toctree::
    :maxdepth: 1
 
+   /autoapi/aim2dat/strct/ext_analysis/bond_order/index
    /autoapi/aim2dat/strct/ext_analysis/decorator/index
    /autoapi/aim2dat/strct/ext_analysis/h_bonds/index
 
@@ -25,6 +26,7 @@ Functions
 .. autoapisummary::
 
    aim2dat.strct.ext_analysis.calc_acsf_descriptor
+   aim2dat.strct.ext_analysis.calc_bond_orders
    aim2dat.strct.ext_analysis.calc_ffingerprint_order_p
    aim2dat.strct.ext_analysis.calc_graph
    aim2dat.strct.ext_analysis.calc_hydrogen_bonds
@@ -55,9 +57,21 @@ Package Contents
                 * **periodic** (*bool*) -- Whether to consider periodic boundary conditions.
                 * **sparse** (*bool*) -- Whether to return a sparse matrix or a dense array.
                 * **dscribe_n_jobs** (*int*) -- Number of jobs used by dscribe to calculate the interaction matrix.
-                * **dscribe_only_physical_cores** (*bool*) -- Whether to only use physicsl cores.
+                * **dscribe_only_physical_cores** (*bool*) -- Whether to only use physical cores.
 
    :returns: *list* -- ACSF descriptor.
+
+
+.. py:function:: calc_bond_orders(structure: aim2dat.strct.Structure, **cn_kwargs)
+
+   Determine bond orders of the structure. To do so, the coordination is calculated for each atom
+   and based on heuristics the bond order is derived.
+
+   :Parameters: * **structure** (*aim2dat.strct.Structure*) -- Structure object.
+                * **cn_kwargs** -- Optional keyword arguments passed on to the ``calculate_coordination`` function.
+
+   :returns: *dict* -- Dictionary of tuples of site indices as keys and the bond order (``1``, ``2``, ``3`` or
+             ``'aromatic'``) as values.
 
 
 .. py:function:: calc_ffingerprint_order_p(structure: aim2dat.strct.structure.Structure, r_max: float = 15.0, delta_bin: float = 0.005, sigma: float = 0.05, distinguish_kinds: bool = False) -> Tuple[float, List[float]]
@@ -68,7 +82,7 @@ Package Contents
 
    :Parameters: * **structure** (*aim2dat.strct.Structure*) -- Structure object.
                 * **r_max** (*float (optional)*) -- Cut-off value for the maximum distance between two atoms in angstrom.
-                * **delta_bin** (*float (optional)*) -- Bin size to descritize the function in angstrom.
+                * **delta_bin** (*float (optional)*) -- Bin size to discretize the function in angstrom.
                 * **sigma** (*float (optional)*) -- Smearing parameter for the Gaussian function.
                 * **distinguish_kinds** (*bool (optional)*) -- Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
                   different elements if ``True``.
@@ -91,16 +105,19 @@ Package Contents
              * **graphviz_graph** (*graphviz.Digraph*) -- graphviz graph of the structure (if ``get_graphviz_graph`` is set to ``True``).
 
 
-.. py:function:: calc_hydrogen_bonds(structure: aim2dat.strct.Structure, host_elements='O', bond_threshold=1.25, index_constraint=None, scheme: str = 'baker_hubbard')
+.. py:function:: calc_hydrogen_bonds(structure: aim2dat.strct.Structure, host_elements: str = 'O', bond_threshold: float = 1.25, distance_cutoff: float = 3.0, angle_cutoff: float = 120.0, index_constraint: list = None, scheme: str = None)
 
    Search for hydrogen bonds.
 
    :Parameters: * **structure** (*aim2dat.strct.Structure*) -- Structure object.
                 * **host_elements** (*list or str*) -- Elements considered as host atoms for hydrogen atoms and hydrogen bonds.
                 * **bond_threshold** (*float*) -- Upper threshold to consider the hydrogen atom chemically bonded to the donor.
+                * **distance_cutoff** (*float*) -- Upper limit of the H...acceptor distance to be considered hydrogen bonded.
+                * **angle_cutoff** (*float*) -- Lower limit (in degrees) of the acceptor...H-donor angle.
                 * **index_constraint** (*list or None*) -- List of site indices to constrain the search.
                 * **scheme** (*str*) -- The applied scheme. Supported options are `'baker_hubbard'`
-                  (:doi:`10.1016/0079-6107(84)90007-5`).
+                  (:doi:`10.1016/0079-6107(84)90007-5`). This argument is deprecated and replaced by
+                  ``distance_cutoff`` and ``angle_cutoff``.
 
    :returns: *tuple* -- Tuple of triples: site of the hydrogen acceptor, hydrogen site, and site of the hydrogen
              donor.
@@ -109,7 +126,7 @@ Package Contents
 .. py:function:: calc_interaction_matrix(structure: aim2dat.strct.Structure, matrix_type: str = 'coulomb', n_atoms_max: int = None, enforce_real: bool = False, permutation: str = 'eigenspectrum', sigma: float = None, seed: int = None, sparse: bool = False, ewald_accuracy: float = 1e-05, ewald_w: int = 1, ewald_r_cut: float = None, ewald_g_cut: float = None, ewald_a: float = None, dscribe_n_jobs: int = 1, dscribe_only_physical_cores: bool = False) -> list
 
    Calculate interaction matrices as defined in :doi:`10.1002/qua.24917`.
-   This method is based on the implementations of the dscribe python package.
+   This method is based on the implementations of the describe python package.
 
    :ivar structure: Structure object.
    :vartype structure: aim2dat.strct.Structure
@@ -138,7 +155,7 @@ Package Contents
    :vartype ewald_a: float or None
    :ivar dscribe_n_jobs: Number of jobs used by dscribe to calculate the interaction matrix.
    :vartype dscribe_n_jobs: int
-   :ivar dscribe_only_physical_cores: Whether to only use physicsl cores.
+   :ivar dscribe_only_physical_cores: Whether to only use physical cores.
 
    :vartype dscribe_only_physical_cores: bool
 
@@ -166,7 +183,7 @@ Package Contents
    :returns: *list* -- MBTR descriptor.
 
 
-.. py:function:: calc_molecular_fragments(structure: aim2dat.strct.structure.Structure, max_fragment_size: int = 100, exclude_elements: List[str] = None, exclude_sites: List[int] = None, end_point_elements: List[str] = None, **cn_kwargs) -> List[aim2dat.strct.structure.Structure]
+.. py:function:: calc_molecular_fragments(structure: aim2dat.strct.structure.Structure, max_fragment_size: int = 100, exclude_elements: List[str] = None, exclude_sites: List[int] = None, end_point_elements: List[str] = None, include_periodic_images: bool = True, **cn_kwargs) -> List[aim2dat.strct.structure.Structure]
 
    Find molecular fragments in a larger molecule/cluster of periodic crystal.
 
@@ -175,7 +192,7 @@ Package Contents
                 * **exclude_elements** (*list*) -- List of elements that are excluded from the search.
                 * **exclude_sites** (*list*) -- List of site indices that are excluded from the search.
                 * **end_point_elements** (*list*) -- List of elements that serve as an end point for a fragment.
-                * **r_max** (*float (optional)*) -- Cut-off value for the maximum distance between two atoms in angstrom.
+                * **include_periodic_images** (*bool*) -- Whether to also include periodic images to the fragments.
                 * **cn_kwargs** -- Optional keyword arguments passed on to the ``calculate_coordination`` function.
 
    :returns: *list* -- List of fragments.
@@ -183,7 +200,7 @@ Package Contents
 
 .. py:function:: calc_planes(structure: aim2dat.strct.structure.Structure, r_max: float = 15.0, fragment: list = None, threshold: float = 0.05, margin: float = 1.0, vector_lengths: List[float] = None, min_nr_atoms: int = 5, use_scaled_coordinates: bool = False) -> list
 
-   Find planar arangements of atoms in the structure.
+   Find planar arrangements of atoms in the structure.
 
    :Parameters: * **structure** (*aim2dat.strct.Structure*) -- Structure object.
                 * **r_max** (*float (optional)*) -- Cut-off value for the maximum distance between two atoms in angstrom.
@@ -198,12 +215,11 @@ Package Contents
 
 .. py:function:: calc_prdf(structure: aim2dat.strct.structure.Structure, r_max: float = 20.0, delta_bin: float = 0.005, distinguish_kinds: bool = False) -> Tuple[dict, dict]
 
-   Calculate the partial radial distribution function. The calculation is based on:
-   :doi:`10.1103/PhysRevB.89.205118`.
+   Calculate the partial radial distribution function.
 
    :Parameters: * **structure** (*aim2dat.strct.Structure*) -- Structure object.
                 * **r_max** (*float (optional)*) -- Cut-off value for the maximum distance between two atoms in angstrom.
-                * **delta_bin** (*float (optional)*) -- Bin size to descritize the function in angstrom.
+                * **delta_bin** (*float (optional)*) -- Bin size to discretize the function in angstrom.
                 * **distinguish_kinds** (*bool (optional)*) -- Whether different kinds should be distinguished e.g. Ni0 and Ni1 would be considered as
                   different elements if ``True``.
 
@@ -233,7 +249,7 @@ Package Contents
                 * **periodic** (*bool*) -- Whether to consider periodic boundary conditions.
                 * **sparse** (*bool*) -- Whether to return a sparse matrix or a dense array.
                 * **dscribe_n_jobs** (*int*) -- Number of jobs used by dscribe to calculate the interaction matrix.
-                * **dscribe_only_physical_cores** (*bool*) -- Whether to only use physicsl cores.
+                * **dscribe_only_physical_cores** (*bool*) -- Whether to only use physical cores.
 
    :returns: *list* -- SOAP descriptor.
 

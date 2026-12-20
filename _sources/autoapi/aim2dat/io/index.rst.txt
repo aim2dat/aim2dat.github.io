@@ -9,6 +9,17 @@ aim2dat.io
 
 
 
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/aim2dat/io/gaussian_cube/index
+   /autoapi/aim2dat/io/xsf/index
+   /autoapi/aim2dat/io/xyz/index
+
+
 Functions
 ---------
 
@@ -22,8 +33,10 @@ Functions
    aim2dat.io.read_critic2_plane
    aim2dat.io.read_critic2_stdout
    aim2dat.io.read_fhiaims_band_structure
+   aim2dat.io.read_fhiaims_geometry_file
    aim2dat.io.read_fhiaims_proj_dos
    aim2dat.io.read_fhiaims_total_dos
+   aim2dat.io.read_gaussian_cube_file
    aim2dat.io.read_hdf5_structure
    aim2dat.io.read_phonopy_band_structure
    aim2dat.io.read_phonopy_proj_dos
@@ -37,8 +50,16 @@ Functions
    aim2dat.io.read_qe_xml
    aim2dat.io.read_xmgrace_band_structure
    aim2dat.io.read_xmgrace_file
+   aim2dat.io.read_xsf_file
+   aim2dat.io.read_xyz_file
    aim2dat.io.read_yaml_file
+   aim2dat.io.read_zeo_file
+   aim2dat.io.write_cif_file
+   aim2dat.io.write_fhiaims_geometry_file
+   aim2dat.io.write_gaussian_cube_file
    aim2dat.io.write_hdf5_structure
+   aim2dat.io.write_xsf_file
+   aim2dat.io.write_xyz_file
    aim2dat.io.write_yaml_file
    aim2dat.io.write_zeo_file
 
@@ -131,6 +152,15 @@ Package Contents
    :returns: **band_structure** (*dict*) -- Dictionary containing the k-path and th eigenvalues as well as the occupations.
 
 
+.. py:function:: read_fhiaims_geometry_file(file_path: str) -> dict
+
+   Read geometry file.
+
+   :Parameters: **file_path** (*str*) -- File path or file content.
+
+   :returns: *dict* -- Dictionary containing the structural information.
+
+
 .. py:function:: read_fhiaims_proj_dos(folder_path: str, soc: bool = False, load_raw: bool = False) -> dict
 
    Read the atom projected density of states from FHI-aims.
@@ -149,6 +179,17 @@ Package Contents
    :Parameters: **file_path** (*str*) -- Path of the output-file of FHI-aims containing the total density of states.
 
    :returns: **pdos** (*dict*) -- Dictionary containing the projected density of states for each atom.
+
+
+.. py:function:: read_gaussian_cube_file(file_path: str, unit: str = 'angstrom', get_data: bool = True) -> dict
+
+   Read Gaussian cube file.
+
+   :Parameters: * **file_path** (*str*) -- File path or file content.
+                * **unit** (*str*) -- Length unit of the returned cell parameters and positions.
+                * **get_data** (*bool*) -- Whether to return the cube data in addition to the structural data.
+
+   :returns: *dict* -- Dictionary containing the structural data.
 
 
 .. py:function:: read_hdf5_structure(file_path: str) -> List[dict]
@@ -316,6 +357,24 @@ Package Contents
                ("label").
 
 
+.. py:function:: read_xsf_file(file_path: str) -> List[dict]
+
+   Read xsf file, as specified in http://www.xcrysden.org/doc/XSF.html.
+
+   :Parameters: **file_path** (*str*) -- File path or file content.
+
+   :returns: *list* -- List of dictionaries containing structural information.
+
+
+.. py:function:: read_xyz_file(file_path: str) -> List[dict]
+
+   Read xyz file.
+
+   :Parameters: **file_path** (*str*) -- Path to the xyz-file.
+
+   :returns: *list* -- List of dictionaries containing structural information.
+
+
 .. py:function:: read_yaml_file(file_path: str, typ: str = 'safe')
 
    Load a yaml-file and returns the content.
@@ -326,12 +385,86 @@ Package Contents
    :returns: *data* -- Content of the file.
 
 
-.. py:function:: write_hdf5_structure(file_path: str, structures: List[aim2dat.strct.structure.Structure])
+.. py:function:: read_zeo_file(file_path: str)
+
+   Read zeo++ file.
+
+   :Parameters: **file_path** (*str*) -- Path to the zeo++ file.
+
+   :returns: *dict* -- Dictionary containing structural information.
+
+   :raises ValueError: Could not detect file format, supported formats are 'cssr', 'v1' and 'cuc'.
+
+
+.. py:function:: write_cif_file(file_path: str, structures: Union[aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list], include_attributes: list = None, exclude_attributes: list = None, include_site_attributes: list = None, exclude_site_attributes: list = None, use_symmetry: bool = False, **sg_kwargs)
+
+   Write cif file.
+
+   :Parameters: * **file_path** (*str*) -- Path to cif file.
+                * **structures** (*aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list*) -- Structure object, StructureCollection object or list of Structure objects.
+                * **include_attributes** (*list*) -- List of attributes that are written to file.
+                * **exclude_attributes** (*list*) -- List of attributes that are not written to file.
+                * **include_site_attributes** (*list*) -- List of site attributes that are written to file.
+                * **exclude_site_attributes** (*list*) -- List of site attributes that are not written to file.
+                * **use_symmetry** (*bool*) -- If set to ``True``, symmetry equivalent positions are omitted and the symmetry operations
+                  are included instead.
+                * **sg_kwargs** -- Additional key word arguments are passed to ``Structure.calc_space_group`` in case
+                  ``use_symmetry`` is set to ``True``.
+
+
+.. py:function:: write_fhiaims_geometry_file(file_path: str, structure: Union[aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list], use_scaled_pos: bool = False)
+
+   Write FHI-aims geometry file.
+
+   :Parameters: * **file_path** (*str*) -- Path to geometry file.
+                * **structure** (*aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list*) -- Structure object, StructureCollection object or list of Structure objects. For the latter
+                  two cases the first item/structure is written to file.
+                * **use_scaled_pos** (*bool*) -- Whether to write scaled atom positions using the ``'atom_frac'`` key.
+
+
+.. py:function:: write_gaussian_cube_file(file_path: str, structure: Union[aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list])
+
+   Write Gaussian cube file. Cube data needs to present in the `attributes` dictionary.
+
+   :Parameters: * **file_path** (*str*) -- Path to Gaussian cube file.
+                * **structure** (*aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list*) -- Structure object, StructureCollection object or list of Structure objects. For the latter
+                  two cases the first item/structure is written to file.
+
+
+.. py:function:: write_hdf5_structure(file_path: str, structures: Union[aim2dat.strct.structure.Structure, aim2dat.strct.structure.StructureCollection, list])
 
    Write a list of structures to file.
 
    :Parameters: * **file_path** (*str*) -- Path to hdf5 file.
-                * **structures** (*list*) -- List of structures.
+                * **structures** (*list*) -- Structure object, StructureCollection object or list of structures.
+
+
+.. py:function:: write_xsf_file(file_path: str, structures: Union[aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list], include_site_attributes: list = None, exclude_site_attributes: list = None)
+
+   Write xsf file.
+
+   :Parameters: * **file_path** (*str*) -- Path to xsf file.
+                * **structures** (*aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list*) -- Structure object, StructureCollection object or list of Structure objects.
+                * **include_site_attributes** (*list*) -- List of site attributes that are written to file.
+                * **exclude_site_attributes** (*list*) -- List of site attributes that are not written to file.
+
+
+.. py:function:: write_xyz_file(file_path: str, structures: Union[aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list], include_attributes: list = None, exclude_attributes: list = None, include_site_attributes: list = None, exclude_site_attributes: list = None)
+
+   Write xyz file.
+
+   file_path : str
+       Path to xyz file.
+   structures : aim2dat.strct.Structure, aim2dat.strct.StructureCollection, list
+       Structure object, StructureCollection object or list of Structure objects.
+   include_attributes : list
+       List of attributes that are written to file.
+   exclude_attributes : list
+       List of attributes that are not written to file.
+   include_site_attributes : list
+       List of site attributes that are written to file.
+   exclude_site_attributes : list
+       List of site attributes that are not written to file.
 
 
 .. py:function:: write_yaml_file(file_path: str, content)
@@ -342,12 +475,12 @@ Package Contents
                 * **content** -- Content of the file.
 
 
-.. py:function:: write_zeo_file(file_path: str, struct_dict: dict)
+.. py:function:: write_zeo_file(file_path: str, structure: dict)
 
-   Write structure dictonaryto an input file for zeo++.
+   Write structure to an input file for zeo++.
 
    :Parameters: * **file_path** (*str*) -- Path to the zeo-file. Possible endings are ``'.cssr'``, ``'.v1'``, or ``'.cuc'``.
-                * **struct_dict** (*dict*) -- Structure which is written to the file.
+                * **structure** (*dict*) -- Structure which is written to the file.
 
    :raises ValueError: Invalid file format. Allowed formats are: ``'.cssr'``, ``'.v1'``, or ``'.cuc'``.
 

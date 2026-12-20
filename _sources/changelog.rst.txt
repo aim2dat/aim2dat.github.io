@@ -2,6 +2,63 @@
 Changelog
 =========
 
+Version 0.5.1
+=============
+
+**Fixes:**
+
+* The calculation of the radial distribution function was broken due to `PR #216 <https://github.com/aim2dat/aim2dat/pull/216>`_ for non-periodic structures (`PR #224 <https://github.com/aim2dat/aim2dat/pull/224>`_).
+
+
+Version 0.5.0
+=============
+
+**Enhancements:**
+
+* New read/write functions for FHI-aims geometry, cif, xsf, xyz, and Gaussian cube file formats have been added and interfaced to the ``strct.Structure`` and ``strct.StructureCollection`` classes (`PR #189 <https://github.com/aim2dat/aim2dat/pull/189>`_, `PR #205 <https://github.com/aim2dat/aim2dat/pull/205>`_, `PR #206 <https://github.com/aim2dat/aim2dat/pull/206>`_).
+* The ``strct.ext_analysis.calc_molecular_fragments`` function has now the option to exclude periodic images via the keyword argument ``include_periodic_images`` (`PR #191 <https://github.com/aim2dat/aim2dat/pull/191>`_).
+* ``strct.ext_manipulation.add_structure_position`` now supports the addition to add molecules at a certain position (`PR #195 <https://github.com/aim2dat/aim2dat/pull/195>`_).
+* New metals are added to ``aiida_workflows.cp2k.parameter_files.basis_sets.yaml`` (`PR #202 <https://github.com/aim2dat/aim2dat/pull/202>`_).
+* New adsorption protocols ``cp2k-adsorption-mofs-standard_v2.0`` and ``cp2k-crystal-mofs_v4.0`` are added to the ``aiida_workflows.protocols.`` (`PR #202 <https://github.com/aim2dat/aim2dat/pull/202>`_).
+* New calcjob ``aim2dat.cubecruncher`` to calculate the charge density differences of multiple components is added and is imbedded into the ``aiida_workflows.cp2k.charge_density_difference`` workchain (`PR #202 <https://github.com/aim2dat/aim2dat/pull/202>`_).
+* The ``strct.StructureImporter`` now implements an interface to the Hybrid 3 database (`PR #207 <https://github.com/aim2dat/aim2dat/pull/207>`_).
+* A phonon workflow is added for crystalline semiconductors and insulators, together with the protocols ``cp2k-conventional-crystal-opt_v1.0`` (cell optimization on the conventional cell) and ``cp2k-crystal-phonons-only_v1.1`` (SeekPath reduction to the primitive cell, a fixed-cell confirmatory geometry optimization, and finite-displacement phonons). The ``aiida_workflows.cp2k.PhononWorkChain`` now gates the phonon calculation on a reference-force check of the undisplaced supercell (`PR #213 <https://github.com/aim2dat/aim2dat/pull/213>`_).
+* The newly implemented ``strct.ext_manipulation.add_atom_prototype`` function allows to add atoms at specific sites such that a tetrahedral, planar trigonal or linear geometry is obtained (`PR #214 <https://github.com/aim2dat/aim2dat/pull/214>`_).
+* The newly implemented ``strct.StructureOperations.compare_structures_via_coordination`` and ``strct.StructureOperations.find_duplicates_via_coordination`` functions allow to compare structures and find duplicate structures via the coordination of the atomic sites (`PR #217 <https://github.com/aim2dat/aim2dat/pull/217>`_, `PR #220 <https://github.com/aim2dat/aim2dat/pull/220>`_).
+* A new set of atomic radii was added, specifically designed to determine the coordination environment of atomic sites (`PR #218 <https://github.com/aim2dat/aim2dat/pull/218>`_, `PR #220 <https://github.com/aim2dat/aim2dat/pull/220>`_).
+* The newly implemented ``calc_bond_orders`` function determines the bond orders of coordinated atoms (`PR #220 <https://github.com/aim2dat/aim2dat/pull/220>`_).
+* The ``rel`` key word argument was added to the ``strct.StructureOperations.compare_*_via_coordination`` and ``strct.StructureOperations.find_*_via_coordination`` functions to specify whether the relative distance discrepancy (``rel=True``) or the absolute difference (``rel=False``) is taken as measure (`PR #220 <https://github.com/aim2dat/aim2dat/pull/220>`_).
+
+**Fixes:**
+
+* The ``aiida_workflows.cp2k.parsers._Cp2kBaseParser`` sets ``walltime`` if it was exceeded. This caused an error in ``aiida_workflows.utils.get_workchain_runtime``, but is fixed by retrieving ``runtime`` from schedular std out (`PR #193 <https://github.com/aim2dat/aim2dat/pull/193>`_, `PR #194 <https://github.com/aim2dat/aim2dat/pull/194>`_).
+* The mof workflow ``cp2k-crystal-mofs_v3.0`` had a wrong ``validation`` for the ``ignore_convergence_failure`` parameter and is fixed now (`PR #188 <https://github.com/aim2dat/aim2dat/pull/188>`_).
+* ``strct.manipulation.substitute_elements`` distorted the cell when cell vectors were not of form ((a,0,0),(0,b,0),(0,0,c)) (`PR #190 <https://github.com/aim2dat/aim2dat/pull/190>`_).
+* The setter function of ``strct.Structure.cell`` now correctly removes the cell, scaled positions and periodic boundary conditions if set to ``None`` after initialization (`PR #192 <https://github.com/aim2dat/aim2dat/pull/192>`_).
+* ``strct.ext_manipulation.add_structure_coord`` resulted in a ``ValueError`` if no chemical bonds were detected in the guest structure (`PR #195 <https://github.com/aim2dat/aim2dat/pull/195>`_).
+* ``strct.ext_manipulation.add_structure_coord`` redundant rotations are skipped now (`PR #195 <https://github.com/aim2dat/aim2dat/pull/195>`_).
+* The ``strct.Structure.copy`` and ``strct.Structure.__deepcopy__`` functions did falsely not add ``site_attributes`` to the copied object (`PR #201 <https://github.com/aim2dat/aim2dat/pull/201>`_).
+* The ``chem_f.transform_str_to_dict`` function was throwing an error for some corner cases (`PR #204 <https://github.com/aim2dat/aim2dat/pull/204>`_).
+* The ``strct.Structure.copy`` and ``strct.Structure.__deepcopy__`` functions did falsely not add ``site_attributes`` to the copied object (`PR #201 <https://github.com/aim2dat/aim2dat/pull/201>`_).
+* The resubmit loop was fixed in ``aiida_workflows.cp2k.base_core_work_chain`` (`PR #202 <https://github.com/aim2dat/aim2dat/pull/202>`_).
+* In the BSSE calculation the fragments were fixed ``aiida_workflows.cp2k.interaction_energy_work_chain``, as well as the scf convergence for each calculation in the BSSE WC in ``io.cp2k.stdout`` (`PR #202 <https://github.com/aim2dat/aim2dat/pull/202>`_).
+* The ``aiida_workflows.utils.get_workchain_runtime`` function retrieved runtime error when the last row was empty. Fixed in (`PR #202 <https://github.com/aim2dat/aim2dat/pull/202>`_).
+* When ``ldos`` is calculated with CP2K then ``pdos`` of kinds and ``ldos`` is both captured in the ``xydata`` output. ``plots.base_dos._BaseDensityOfStates.import_from_aiida_xydata`` distinguishes now between ``ldos`` and ``pdos`` of kinds. Fixed in (`PR #202 <https://github.com/aim2dat/aim2dat/pull/202>`_).
+* The ``strct.ext_analysis.calc_prdf`` function has been corrected regarding the prefactor (`PR #216 <https://github.com/aim2dat/aim2dat/pull/216>`_).
+
+**Breaking Changes:**
+
+* The ``strct.Structure`` and ``strct.StructureCollection`` now use the ``'internal'`` backend as default to read structures from and write structures to file and the key word argument ``backend_kwargs`` is deprecated and replaced by ``**`` (`PR 189 <https://github.com/aim2dat/aim2dat/pull/189>`_).
+* Slight adjustment in the ``strct.Structure.label`` upon translation manipulation from ``"*_translated-[1.0, 0.4, 0.6]"`` to ``"*_translated-[1.00,0.40,0.60]"`` (`PR #195 <https://github.com/aim2dat/aim2dat/pull/195>`_).
+* Removal of the `get_statistics` kwarg of `strct.Structure.calc_coordination` implemented in `PR #177 <https://github.com/aim2dat/aim2dat/pull/177>`_ to maintain a common interface and avoid recalculation (`PR #197 <https://github.com/aim2dat/aim2dat/pull/197>`_).
+* The ``distance_cutoff`` and ``angle_cutoff`` arguments have been added to the ``strct.ext_analysis.calc_hydrogen_bonds``, replacing the argument ``scheme`` which is now deprecated (`PR #211 <https://github.com/aim2dat/aim2dat/pull/211>`_).
+* The ``__init__`` function of the ``strct.Structure`` class has now the keyword argument ``check_overlap`` to avoid errors due to positional overlap of sites. At the same time, the overlap check has been improved by increasing the tolerance. The ``append`` and ``from_file`` functions of the ``strct.StructureCollection`` class  have been adjusted accordingly as well (`PR #212 <https://github.com/aim2dat/aim2dat/pull/212>`_).
+* The ``strct.ext_analysis.calc_prdf`` and the ``strct.Structure.calc_ffingerprint`` functions have been revised to just return a single dicionary (`PR #216 <https://github.com/aim2dat/aim2dat/pull/216>`_).
+* The ``plots.PartialRDFPlot`` class has a new more general import function (``PartialRDFPlot.import_rdf``) replacing the ``PartialRDFPlot.import_ffingerprint`` function (`PR #216 <https://github.com/aim2dat/aim2dat/pull/216>`_).
+* All AiiDA workflows have been moved to the ``wfl`` sub-package to allowing shorter import paths and a flexible user interface in the future (`PR #219 <https://github.com/aim2dat/aim2dat/pull/219>`_).
+* The retrieval of the phonon band structure and density of states have been removed from the ``strct.StructureImporter`` class due to the increasing maintenance workload (`PR #221 <https://github.com/aim2dat/aim2dat/pull/221>`_).
+
+
 Version 0.4.0
 =============
 
